@@ -18,11 +18,12 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 </style></head><body><div id="dash-root">
 <script>
 (function(){
-  var store={}, fns=[], names=['summary','slots','events','grid','cols','teams'];
+  var store={}, fns=[], names=['summary','slots','events','grid','cols','teams','cases'];
   window.d3={max:function(a,f){var m;Array.from(a).forEach(function(x,i){var v=f?f(x,i):x;if(v!=null&&(m===undefined||v>m))m=v});return m}};
   window.dash={colors:['#1b8a5a','#d9822b','#2f6fb3','#b3478a','#8a6d1b','#2a9d9d','#7b5cc4','#6b7a73'],
     data:function(id){return store[id]?{status:'ok',data:store[id]}:{status:'loading',data:[]}},
-    onData:function(f){fns.push(f);f()}};
+    onData:function(f){fns.push(f);f()},
+    setLink:function(x){try{history.replaceState(null,'','#'+x)}catch(e){}}};
   Promise.all(names.map(function(n){return fetch(n+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(n);return r.json()}).then(function(j){store[n]=j})}))
     .then(function(){fns.forEach(function(f){f()})})
     .catch(function(){document.getElementById('dash-root').insertAdjacentHTML('afterbegin','<p style="color:#c62828">تعذّر تحميل البيانات، حدّث الصفحة.</p>')});
@@ -151,9 +152,37 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .pz-foot { margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.6; }
 .pz-jn { display: inline-block; margin-inline-start: 6px; font-size: 11px; font-weight: 700; color: var(--color-bad); }
 .pz-clubs th.hide, .pz-clubs td.hide { display: none; }
+.pz-page { display: grid; gap: var(--cds-gap-lg); min-width: 0; }
+.pz-page[hidden] { display: none; }
+.pz-pages { justify-self: start; }
+.pz-cs { display: grid; gap: var(--cds-gap-md); min-width: 0; }
+.pz-cs-fh { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.pz-cs-chips { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+.pz-cs-chips button { font: inherit; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+.pz-cs-chips button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); font-weight: 600; }
+.pz-cs-chips button:focus-visible, .pz-cs a:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.pz-cs-list { display: grid; gap: var(--cds-gap-md); }
+.pz-cs-card { display: grid; gap: var(--cds-gap-sm); }
+.pz-cs-card h3 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: 700; text-wrap: balance; }
+.pz-cs-meta { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pz-cs-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.pz-cs-tags span { font-size: 12px; border-radius: 999px; padding: 1px 10px; font-weight: 600; background: color-mix(in srgb, var(--color-ok) 15%, transparent); color: var(--color-ok); }
+.pz-cs-tags span.when { background: color-mix(in srgb, var(--color-warn) 18%, transparent); color: var(--color-warn); }
+.pz-cs-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--cds-gap-sm) var(--cds-gap-lg); margin: 0; }
+.pz-cs-facts div { min-width: 0; }
+.pz-cs-facts dt { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.pz-cs-facts dd { margin: 0; line-height: 1.7; }
+.pz-cs-src { display: flex; flex-wrap: wrap; gap: 4px 14px; border-top: 1px dashed var(--color-border-line); padding-top: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); }
+.pz-cs-src span { color: var(--color-fg-muted); }
+.pz-cs-src a { color: var(--color-fg); text-underline-offset: 3px; }
 </style>
 
 <div class="pz" dir="rtl">
+  <nav class="pz-seg pz-pages" id="pages" aria-label="الصفحات">
+    <button type="button" id="tab-cal" aria-pressed="true">روزنامة المؤجلات</button>
+    <button type="button" id="tab-cases" aria-pressed="false">سوابق تأجيل الأندية</button>
+  </nav>
+  <div class="pz-page" id="p-cal">
   <header class="pz-top">
     <div class="site-brand"><img src="logo.png" alt="الاتحاد السعودي لكرة القدم" onerror="this.remove()"><h1 id="title">روزنامة المباريات المؤجلة 2026-27</h1></div>
     <div class="pz-upload pz-upload-top">
@@ -264,6 +293,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
       <li><b>التبديل:</b> إذا أُجّلت مباراة جولة ولُعبت في موعدها مباراة مؤجلة سابقة، فهذا مسموح ولا يغيّر المجموع، لأن المباراة التي أُجّلت تحتاج هي أيضاً موعداً لاحقاً. فالرقم هو أقصى عدد من المباريات المؤجلة يمكن أن يكون معلّقاً للفريق في الوقت نفسه.</li>
     </ol>
   </section>
+  </div>
+  <div class="pz-page" id="p-cases" hidden></div>
 </div>
 
 <script>
@@ -569,6 +600,81 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
     }
   }
   dash.onData(draw);
+})();
+</script>
+
+<template id="tpl-cases">
+  <section class="pz-cs" id="cases">
+    <h1>أندية تأجلت مبارياتها ولم تستطع اللعب</h1>
+    <h2 class="pz-cs-fh" id="cs-filter-title">تصفية حسب الحل الذي اتُّخذ</h2>
+    <div class="pz-cs-chips" id="cs-filters" role="group" aria-label="تصفية الحالات"></div>
+    <p class="pz-note" id="cs-count"></p>
+    <div class="pz-cs-list" id="cs-list" data-source="cases"></div>
+  </section>
+</template>
+<script>
+(() => {
+  // the three solutions the user wants first; any other solution follows in the order it appears
+  const FIRST = ['تجميد المشاركة موسماً مع حفظ المكان', 'إكمال الدوري بدون النادي', 'احتساب 3-0 مع الإعفاء من الهبوط'];
+  const pCal = document.getElementById('p-cal'), pCases = document.getElementById('p-cases');
+  const tCal = document.getElementById('tab-cal'), tCases = document.getElementById('tab-cases');
+  let built = false, active = 'all';
+
+  function show(which) {
+    const cases = which === 'cases';
+    if (cases && !built) { pCases.append(document.getElementById('tpl-cases').content.cloneNode(true)); built = true; bind(); }
+    pCal.hidden = cases; pCases.hidden = !cases;
+    tCal.setAttribute('aria-pressed', String(!cases)); tCases.setAttribute('aria-pressed', String(cases));
+    dash.setLink(cases ? 'cases' : 'calendar');
+    if (cases) draw();
+  }
+  tCal.addEventListener('click', () => show('calendar'));
+  tCases.addEventListener('click', () => show('cases'));
+
+  function bind() {
+    document.getElementById('cs-filters').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      active = b.dataset.k; draw();
+    });
+  }
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const sols = (r) => String(r.solutions || '').split(' | ').filter(Boolean);
+
+  function draw() {
+    if (!built || pCases.hidden) return;
+    const list = document.getElementById('cs-list'), filters = document.getElementById('cs-filters'), count = document.getElementById('cs-count');
+    const d = dash.data('cases');
+    if (d.status !== 'ok') { list.replaceChildren(el('div', 'pz-fail', d.status === 'loading' ? 'جارٍ التحميل…' : 'تعذّر تحميل الحالات')); filters.replaceChildren(); count.textContent = ''; return; }
+    const rows = d.data.slice().sort((a, b) => Number(a.order) - Number(b.order));
+    const seen = [];
+    rows.forEach((r) => sols(r).forEach((x) => { if (!seen.includes(x)) seen.push(x); }));
+    const keys = [...FIRST.filter((x) => seen.includes(x)), ...seen.filter((x) => !FIRST.includes(x))];
+    if (active !== 'all' && !keys.includes(active)) active = 'all';
+    filters.replaceChildren(...[['all', 'الكل'], ...keys.map((k) => [k, k])].map(([k, t]) => {
+      const b = el('button', null, t); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', String(k === active)); return b;
+    }));
+    const shown = active === 'all' ? rows : rows.filter((r) => sols(r).includes(active));
+    count.textContent = 'الحالات المعروضة: ' + shown.length + ' من ' + rows.length;
+    list.replaceChildren(...shown.map((r) => {
+      const card = el('article', 'pz-card pz-cs-card');
+      card.append(el('h3', null, r.clubs), el('div', 'pz-cs-meta', r.league + ' · ' + r.season));
+      const tags = el('div', 'pz-cs-tags'); tags.append(el('span', 'when', r.when), ...sols(r).map((x) => el('span', null, x)));
+      const facts = el('dl', 'pz-cs-facts');
+      [['السبب', r.cause], ['المباريات المتأثرة', r.affected], ['القرار', r.decision], ['النهاية', r.outcome]].forEach(([k, v]) => {
+        const w = el('div'); w.append(el('dt', null, k), el('dd', null, v)); facts.append(w);
+      });
+      const src = el('div', 'pz-cs-src'); src.append(el('span', null, 'المصادر:'));
+      let links = []; try { links = JSON.parse(r.sources || '[]'); } catch (e) { links = []; }
+      links.forEach(([label, url]) => {
+        if (!/^https?:\/\//.test(String(url))) return;
+        const a = el('a', null, label); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; src.append(a);
+      });
+      card.append(tags, facts, src);
+      return card;
+    }));
+  }
+  dash.onData(draw);
+  show(location.hash === '#cases' ? 'cases' : 'calendar');
 })();
 </script>
 
