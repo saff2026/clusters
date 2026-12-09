@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر هرم الدوريات</title>
+<meta name="claude:search" content="موقع تحليلي تفاعلي لإعادة تصميم هرم الدوريات السعودية تحت دوري روشن. يعرض المناطق الـ13 والأندية الحالية والمسافات بالطرق بين المدن، وخيارات عدد الدرجات وتوزيع المجموعات، ويحسب التقييمات وتكاليف السفر بالطيران مع حدود قابلة للتعديل، ويوثّق الافتراضات وسجل العمل. يشبه لوحة تحليل أو حاسبة سيناريوهات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a sticky control strip (distance basis + limits) above tabbed analysis panels; green is the SAFF anchor, amber and rose carry rating meaning only. */
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --ink:#18241f; --muted:#5b6b63; --line:#d9e1db;
+  --brand:#16654b; --brand-ink:#ffffff; --brand-soft:#e3efe8;
+  --good:#16654b; --part:#c98a0a; --weak:#b4494a;
+  --good-bg:#e1f0e8; --part-bg:#fbf0d6; --weak-bg:#f7e1e0;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101815; --surface:#18221e; --ink:#e7efe9; --muted:#9db0a6; --line:#2b3a33;
+    --brand:#4fb58b; --brand-ink:#0b1410; --brand-soft:#1f3329;
+    --good:#58c096; --part:#e3ae3a; --weak:#e08a8a;
+    --good-bg:#1d3329; --part-bg:#38301a; --weak-bg:#3b2325;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101815; --surface:#18221e; --ink:#e7efe9; --muted:#9db0a6; --line:#2b3a33;
+  --brand:#4fb58b; --brand-ink:#0b1410; --brand-soft:#1f3329;
+  --good:#58c096; --part:#e3ae3a; --weak:#e08a8a;
+  --good-bg:#1d3329; --part-bg:#38301a; --weak-bg:#3b2325;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance;line-height:1.35;margin:0}
+h2{font-size:22px;margin-bottom:4px}
+h3{font-size:17px;margin:22px 0 8px}
+p{margin:6px 0}
+a{color:var(--brand)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top{background:var(--brand);color:var(--brand-ink);padding:18px 0 0}
+header.top h1{font-size:24px}
+header.top p{opacity:.9;margin:2px 0 12px;font-size:14px}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+nav.tabs a{color:var(--brand-ink);text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;white-space:nowrap;opacity:.82;font-weight:500}
+nav.tabs a:hover{opacity:1;background:rgba(255,255,255,.12)}
+nav.tabs a[aria-current="page"]{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
+nav.tabs a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--part);outline-offset:2px}
+.strip{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.strip .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);padding:6px 14px;font:inherit;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);font-weight:600}
+.note{color:var(--muted);font-size:13px}
+main{padding:20px 0 60px}
+section.panel[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tile b{display:block;font-size:26px;color:var(--brand);line-height:1.2}
+.tile span{color:var(--muted);font-size:13px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{background:var(--brand-soft);font-weight:600;position:sticky;top:0}
+td.n,th.n{text-align:center}
+tr:last-child td{border-bottom:0}
+.rt{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.rt i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.rt-g{background:var(--good-bg);color:var(--good)}
+.rt-a{background:var(--part-bg);color:var(--part)}
+.rt-r{background:var(--weak-bg);color:var(--weak)}
+.cell small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.mine{outline:2px solid var(--part);outline-offset:-2px}
+.tag{display:inline-block;background:var(--part-bg);color:var(--part);border-radius:6px;padding:0 7px;font-size:12px;font-weight:700;margin-inline-start:6px}
+label{font-weight:500}
+select,input[type=number],input[type=text],textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+input[type=number]{width:96px}
+textarea{width:100%;min-height:90px;direction:ltr;text-align:left}
+button.act{font:inherit;background:var(--brand);color:var(--brand-ink);border:0;border-radius:7px;padding:6px 14px;cursor:pointer;font-weight:600}
+button.ghost{font:inherit;background:transparent;color:var(--brand);border:1px solid var(--brand);border-radius:7px;padding:5px 12px;cursor:pointer}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar{height:10px;background:var(--brand);border-radius:5px;min-width:2px}
+.bars td{border:0;padding:3px 8px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+.limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:10px}
+.limits div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.heat td{text-align:center;padding:5px 6px;font-size:12.5px;min-width:52px}
+.heat th{font-size:12px;text-align:center;white-space:nowrap}
+.tl{border-inline-start:3px solid var(--brand);padding:2px 16px;margin:0 0 6px}
+.tl h4{margin:10px 0 2px;font-size:15.5px}
+.tl p{margin:2px 0;color:var(--muted)}
+.warn{border-inline-start:4px solid var(--part);background:var(--part-bg);padding:10px 14px;border-radius:6px;margin:12px 0}
+.ok{border-inline-start:4px solid var(--good);background:var(--good-bg);padding:10px 14px;border-radius:6px;margin:12px 0}
+@media (max-width:600px){h2{font-size:19px}.tile b{font-size:22px}}
+@media (prefers-reduced-motion:no-preference){nav.tabs a{transition:background .15s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>مختبر هرم الدوريات</h1>
+    <p>الدرجات الواقعة تحت دوري روشن: المناطق، الأندية، المسافات، التوزيع، التقييم وتكاليف السفر</p>
+    <nav class="tabs" id="tabs" aria-label="أقسام الموقع"></nav>
+  </div>
+</header>
+<div class="strip">
+  <div class="wrap">
+    <span><b>أساس المسافة:</b></span>
+    <div class="seg" role="group" aria-label="أساس المسافة">
+      <button id="m-road" aria-pressed="true" type="button">الطريق (قوقل مابس)</button>
+      <button id="m-str" aria-pressed="false" type="button">خط مستقيم</button>
+    </div>
+    <span class="note" id="modeNote"></span>
+  </div>
+</div>
+<main class="wrap">
+  <details id="limbox">
+    <summary>حدود التقييم (أخضر، أصفر، أحمر): اضغط للتعديل</summary>
+    <p class="note">هذه حدود وضعتها أنا للنقاش وليست من الاتحاد. كل خانة لها قيمتان: حد «جيد» وحد «جزئي»، وما فوقه «ضعيف». تتغير الألوان في كل الأقسام فور التعديل.</p>
+    <div class="limits" id="limits"></div>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="limReset" type="button">إعادة الحدود الأصلية</button></div>
+  </details>
+
+  <section class="panel" id="p-summary" hidden></section>
+  <section class="panel" id="p-structure" hidden></section>
+  <section class="panel" id="p-third" hidden></section>
+  <section class="panel" id="p-second" hidden></section>
+  <section class="panel" id="p-costs" hidden></section>
+  <section class="panel" id="p-regions" hidden></section>
+  <section class="panel" id="p-clubs" hidden></section>
+  <section class="panel" id="p-distance" hidden></section>
+  <section class="panel" id="p-log" hidden></section>
+</main>
+
+<script>
+"use strict";
+const TABS=[["summary","الملخص"],["structure","هيكل الدوريات"],["third","توزيع الثالثة"],["second","توزيع الثانية"],["costs","تكاليف السفر"],["regions","المناطق والمسافات"],["clubs","الأندية اليوم"],["distance","مسافة بين مدينتين"],["log","الافتراضات وسجل العمل"]];
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fmt=(v,d=0)=>v==null||!isFinite(v)?"—":Number(v).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+const RTL={g:"جيد",a:"جزئي",r:"ضعيف"};
+const chip=k=>`<span class="rt rt-${k}"><i></i>${RTL[k]}</span>`;
+
+let D,C;                 // model data, cities
+let mode="road";
+const LIM0={
+  road:{travel:[12000,15500],leg3:[750,1100],travel2:[21500,26000],leg2:[1600,1900]},
+  straight:{travel:[9500,12500],leg3:[600,900],travel2:[17000,21000],leg2:[1300,1500]}
+};
+const COM0={step:[3,4],newc:[20,25],gap:[5,10],str3:[30,40],str2:[60,70],gap2:[1.5,3],close:[0.85]};
+let LIM=JSON.parse(JSON.stringify(LIM0)), COM=JSON.parse(JSON.stringify(COM0));
+const COST={pax:30,base:200,perkm:0.2,spread:30,over:""};
+const grade=(v,[a,b])=>v==null||!isFinite(v)?"r":(v<=a?"g":(v<=b?"a":"r"));
+const M=()=>mode==="road"?D.road:D.straight;
+const LM=()=>LIM[mode];
+const rn=i=>D.regions[i].ar;
+const strongOf=i=>D.regions[i].c[1]+D.regions[i].c[2];
+const popOf=i=>D.regions[i].pop;
+const TOT_STRONG=()=>D.regions.reduce((s,r)=>s+r.c[1]+r.c[2],0);
+
+/* ---------- group maths (same model as the deck) ---------- */
+function meanReg(g,Mx){if(g.length<2)return 80;let s=0,c=0;for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){s+=Mx[g[i]][g[j]];c++}return s/c}
+function legReg(g,Mx){let m=0;for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++)m=Math.max(m,Mx[g[i]][g[j]]);return m}
+function evalGroups(groups,n=16){
+  const Mx=M();
+  const per=groups.map(g=>{const mean=meanReg(g,Mx);return{regs:g,pop:g.reduce((s,i)=>s+popOf(i),0),strong:g.reduce((s,i)=>s+strongOf(i),0),mean,km:(n-1)*2*mean,leg:legReg(g,Mx)}});
+  const pops=per.map(p=>p.pop);
+  return{per,km:per.reduce((s,p)=>s+p.km,0)/per.length,leg:Math.max(...per.map(p=>p.leg)),ratio:Math.max(...pops)/Math.min(...pops),
+    share:Math.max(...per.map(p=>p.strong))/TOT_STRONG()*100};
+}
+function clubsMean(regs,Mx){let s=0,c=0;for(let i=0;i<regs.length;i++)for(let j=i+1;j<regs.length;j++){s+=regs[i]===regs[j]?80:Mx[regs[i]][regs[j]];c++}return s/c}
+const THIRD_NAMES={A:"الأقرب جواراً",B:"أزواج حسب الحجم",C:"فصل المناطق الكبرى",D:"مجموعة وسطى واسعة",E:"الشرقية منفردة"};
+const SPLIT_NAMES={"1,2,3":"شرق مقابل غرب","0,3,4":"قلب مقابل أطراف","0,1,4":"الساحل مقابل الداخل","0,1,2":"الثلاثة الكبار مقابل البقية"};
+function splits(groups){ // choose 3 of the 5 groups for Second Division group 1
+  const out=[],k=groups.length;
+  for(let a=0;a<k;a++)for(let b=a+1;b<k;b++)for(let c=b+1;c<k;c++){
+    const A=[a,b,c],B=[...Array(k).keys()].filter(i=>!A.includes(i));
+    out.push({a:A,groups:[A.flatMap(i=>groups[i]),B.flatMap(i=>groups[i])]});
+  }
+  return out;
+}
+function evalSplit(sp,n=16){const e=evalGroups(sp.groups,n);return{...sp,km:e.km,leg:e.leg,ratio:e.ratio,share:e.share,per:e.per}}
+
+/* ---------- small ui helpers ---------- */
+const names=ids=>ids.map(rn).join("، ");
+function copyBtn(id){return `<button class="ghost" type="button" data-copy="${id}">نسخ الجدول</button>`}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-copy]");if(!b)return;
+  const t=document.getElementById(b.dataset.copy);if(!t)return;
+  const tsv=[...t.querySelectorAll("tr")].map(r=>[...r.children].map(c=>c.innerText.replace(/\s+/g," ").trim()).join("\t")).join("\n");
+  const done=()=>{const o=b.textContent;b.textContent="تم النسخ";setTimeout(()=>b.textContent=o,1500)};
+  try{navigator.clipboard.writeText(tsv).then(done,()=>{b.textContent="تعذّر النسخ"})}catch(_){b.textContent="تعذّر النسخ"}
+});
+function tbl(id,head,rows,cls=""){
+  return `<div class="scroll"><table id="${id}" class="${cls}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function cellR(k,main,sub){return `<div class="cell">${chip(k)}<small>${main}${sub?` · ${sub}`:""}</small></div>`}
+
+/* ---------- limits panel ---------- */
+const LIMDEF=[["road","travel","السفر القصير (كم للنادي في السنة)"],["road","leg3","أطول رحلة في الثالثة (كم)"],["road","travel2","سفر مجموعتي الثانية (كم)"],["road","leg2","أطول رحلة في الثانية (كم)"]];
+function buildLimits(){
+  const m=mode,box=$("#limits");
+  const set=(grp,key,idx,val)=>{(grp==="com"?COM:LIM[m])[key][idx]=Number(val);renderAll()};
+  const f=(grp,key,label)=>{const arr=(grp==="com"?COM:LIM[m])[key];return `<div><span>${label}</span><label>جيد ≤ <input type="number" step="any" data-g="${grp}" data-k="${key}" data-i="0" value="${arr[0]}"></label>${arr.length>1?`<label>جزئي ≤ <input type="number" step="any" data-g="${grp}" data-k="${key}" data-i="1" value="${arr[1]}"></label>`:""}</div>`};
+  box.innerHTML=[f("m","travel","السفر القصير (كم)"),f("m","leg3","أطول رحلة، الثالثة (كم)"),f("m","travel2","السفر، الثانية (كم)"),f("m","leg2","أطول رحلة، الثانية (كم)"),
+    f("com","step","القفزة بين الدرجات (مرّات)"),f("com","newc","أندية جديدة (٪ من 1,718)"),f("com","gap","فجوة السكان لكل نادٍ (مرّات)"),f("com","str3","قوة الثالثة: حصة أكبر مجموعة (٪)"),f("com","str2","قوة الثانية: حصة المجموعة الأكبر (٪)"),f("com","gap2","فجوة سكان الثانية (مرّات)"),f("com","close","الأقرب بين الدرجات: كل درجة ≤ هذه النسبة من التي فوقها")].join("");
+  $$("input",box).forEach(inp=>inp.addEventListener("change",()=>set(inp.dataset.g,inp.dataset.k,Number(inp.dataset.i),inp.value)));
+}
+$("#limReset").addEventListener("click",()=>{LIM=JSON.parse(JSON.stringify(LIM0));COM=JSON.parse(JSON.stringify(COM0));buildLimits();renderAll()});
+
+/* ---------- distance mode ---------- */
+function setMode(m){
+  mode=m;$("#m-road").setAttribute("aria-pressed",m==="road");$("#m-str").setAttribute("aria-pressed",m==="straight");
+  $("#modeNote").textContent=m==="road"?"مسافات السيارة بين مدن مراكز المناطق، كما في قوقل مابس":"خط مستقيم بين الإحداثيات (يُستخدم للطيران وللمقارنة)";
+  buildLimits();renderAll();
+}
+$("#m-road").addEventListener("click",()=>setMode("road"));
+$("#m-str").addEventListener("click",()=>setMode("straight"));
+
+/* ---------- panels ---------- */
+function pSummary(){
+  const A=D.ops.OPS.A,B=D.ops.OPS.B,N=D.todayN;
+  const th=evalGroups(D.third.E),sp=splits(D.third.E).map(s=>evalSplit(s)).find(s=>s.a.join()==="0,1,4");
+  const L=LM();
+  $("#p-summary").innerHTML=`
+  <h2>الخلاصة</h2>
+  <p>هذا الموقع يجمع كل ما بُني في المشروع: بيانات الأندية الحالية، المناطق والمسافات، خيارات هيكل الدرجات، توزيع المجموعات، التقييم وتكاليف السفر. كل رقم يُحسب هنا من البيانات، فعدّل الحدود أو أساس المسافة وسترى الأثر مباشرة.</p>
+  <div class="grid g4" style="margin-top:12px">
+    <div class="tile"><b>${N} ← ${B.places}</b><span>أندية الدرجات الأولى إلى الرابعة: اليوم ← الهيكل المقترح 13-5-2</span></div>
+    <div class="tile"><b>${B.new} (${fmt(B.newpct,1)}٪)</b><span>أندية جديدة تحتاج إليها الدرجات، من 1,718 نادياً في سجل أندية الهواة (رقم لم أعد التحقق منه)</span></div>
+    <div class="tile"><b>${fmt(A.wk34)} ← ${fmt(B.wk34)}</b><span>كم يسافر النادي في الموسم (متوسط الثانية والثالثة): اليوم ← المقترح، بالطريق</span></div>
+    <div class="tile"><b>${fmt(D.ops.M2)} كم</b><span>متوسط المسافة بين أندية الدرجة الأولى اليوم، بالطريق</span></div>
+  </div>
+  <h3>الهيكل المعتمد: 13-5-2</h3>
+  <div class="card">
+    <p><b>الدرجة الأولى:</b> 18 نادياً بلا تغيير. <b>الثانية:</b> 32 نادياً في مجموعتين من 16، والتقسيم الموصى به في الشرائح هو «الساحل مقابل الداخل». <b>الثالثة:</b> 80 نادياً في 5 مجموعات من 16 (تجميع «الشرقية منفردة»). <b>الرابعة:</b> 13 دوري منطقة من 16 نادياً.</p>
+    <p class="note">تجميع الثالثة المعتمد: مكة والمدينة والباحة؛ الشرقية؛ الرياض والقصيم وحائل؛ تبوك والجوف والحدود الشمالية؛ عسير وجازان ونجران. سفر الثالثة الآن ${fmt(th.km)} كم للنادي، وأطول رحلة ${fmt(th.leg)} كم، وأكبر مجموعة فيها ${fmt(th.share)}٪ من الأندية القوية (50 نادياً).</p>
+    <p class="note">تقسيم «الساحل مقابل الداخل» للثانية: ${fmt(sp.km)} كم للنادي، فجوة السكان ${fmt(sp.ratio,2)} مرة، وأكبر مجموعة فيها ${fmt(sp.share)}٪ من الأندية القوية.</p>
+  </div>
+  <div class="warn"><b>تنبيه:</b> في العرض التقديمي تُحسب أرقام السفر الرئيسية لـ13-5-2 على تقسيم «شرق مقابل غرب» (الأقصر) بينما تُوصي شريحة الثانية بـ«الساحل مقابل الداخل». لم يُحسم أيّهما المعتمد، وكلاهما تجده في قسم «توزيع الثانية».</div>
+  <h3>كيف تستخدم الموقع</h3>
+  <div class="card">
+    <p><b>هيكل الدوريات:</b> مقارنة خيارات عدد الدرجات وتوزيع الأندية عليها، مع تقييم لكل معيار.</p>
+    <p><b>توزيع الثالثة والثانية:</b> الخيارات الجاهزة، وتحتها أداة تبني بها توزيعك الخاص بتوزيع المناطق على المجموعات.</p>
+    <p><b>تكاليف السفر:</b> تكلفة الطيران لـ30 شخصاً (قابلة للتغيير) مع إمكانية لصق أسعار تذاكر حقيقية.</p>
+    <p><b>المناطق والمسافات / الأندية / مسافة بين مدينتين:</b> البيانات الخام.</p>
+    <p><b>الافتراضات وسجل العمل:</b> ما اعتمدت عليه وما لم أتحقق منه، وما حصل في المشروع خطوة بخطوة.</p>
+  </div>
+  <p class="note">حدود التقييم الحالية للسفر القصير: جيد حتى ${fmt(L.travel[0])} كم، جزئي حتى ${fmt(L.travel[1])} كم.</p>`;
+}
+
+const DEPTH=[{k:"1",num:"اليوم",label:"النظام الحالي (مرجع)",games:"r"},{k:"X",num:"1",label:"3 درجات",games:"g"},{k:"3",num:"2",label:"4 درجات: الثانية والثالثة وطنيتان",games:"g"},{k:"4",num:"3",label:"4 درجات: الثانية وطنية",games:"g"},{k:"5",num:"4",label:"4 درجات: إقليمية من الثانية",games:"g",mine:true},{k:"Y",num:"5",label:"5 درجات",games:"g"}];
+const TIERS=[{k:"A",label:"13-4-2 كما اليوم",sub:"الرابعة 13 · الثالثة 4 · الثانية 2",games:"r",eq:"r"},{k:"B",label:"13-5-2 إقليمي",sub:"الرابعة 13 · الثالثة 5 · الثانية 2",games:"g",eq:"g",mine:true},{k:"C",label:"18-6-2 ست مناطق",sub:"الرابعة 18 · الثالثة 6 · الثانية 2",games:"g",eq:"g"},{k:"D",label:"18-6-3 تقسيم الثانية",sub:"الرابعة 18 · الثالثة 6 · الثانية 3",games:"g",eq:"g"},{k:"E",label:"18-9-3 تسعة عناقيد",sub:"الرابعة 18 · الثالثة 9 · الثانية 3",games:"g",eq:"g"},{k:"F",label:"27-9-3 مناطق كاملة",sub:"الرابعة 27 · الثالثة 9 · الثانية 3",games:"g",eq:"g"}];
+function mlist(o){return o.ml||[o.m2,o.m3,o.m4,o.m5].filter(v=>v!=null)}
+function closerGrade(o){const m=mlist(o);let mx=0;for(let i=0;i<m.length-1;i++)mx=Math.max(mx,m[i+1]/m[i]);return{k:mx>1.0000001?"r":(mx>COM.close[0]?"a":"g"),mx,m}}
+function pStructure(){
+  const Q=D.ops.OPQ,S=D.ops.OPS,L=LM();
+  const dRows=[["كم نادياً في كل درجة",...DEPTH.map(d=>(Q[d.k].n.join(" · ")))],
+   ["مباريات كافية للنادي (30 فأكثر)",...DEPTH.map(d=>cellR(d.games,d.games==="g"?"كل نادٍ يلعب 30 مباراة فأكثر":"الرابعة بالكنوك أو أقل من 18"))],
+   ["قفزات تدريجية",...DEPTH.map(d=>{const n=Q[d.k].n;let st=0;for(let i=0;i<n.length-1;i++)st=Math.max(st,n[i+1]/n[i]);return cellR(grade(st,COM.step),`أكبر قفزة ×${fmt(st,1)}`)})],
+   ["أقرب بين الدرجات",...DEPTH.map(d=>{const c=closerGrade(Q[d.k]);return cellR(c.k,c.m.map(v=>fmt(v)).join(" ← ")+" كم")})],
+   ["السفر القصير",...DEPTH.map(d=>cellR(grade(Q[d.k].wk34,L.travel),`${fmt(Q[d.k].wk34)} كم للنادي`))]];
+  const dHead=["المعيار",...DEPTH.map(d=>`${d.num==="اليوم"?"اليوم":"خيار "+d.num}<br><small>${d.label}</small>${d.mine?'<span class="tag">خيارك</span>':""}`)];
+  const tRows=[["كم نادياً في كل درجة",...TIERS.map(t=>S[t.k].n.join(" · "))],
+   ["مباريات كافية للنادي",...TIERS.map(t=>cellR(t.games,t.games==="g"?"30 مباراة فأكثر":"الرابعة بالكنوك"))],
+   ["تساوي المباريات داخل الدرجة",...TIERS.map(t=>cellR(t.eq,t.eq==="g"?"كل المجموعات بنفس الحجم":"تختلف بين المناطق"))],
+   ["تمثيل عادل (سكان لكل نادٍ)",...TIERS.map(t=>{const v=S[t.k].t5sp;return cellR(v==null?"r":grade(v,COM.gap),v==null?"نجران بلا نادٍ في الرابعة":`الأعلى ÷ الأدنى ${fmt(v,1)}×`)})],
+   ["أندية جديدة مطلوبة",...TIERS.map(t=>cellR(grade(S[t.k].newpct,COM.newc),`${fmt(S[t.k].new)} نادياً (${fmt(S[t.k].newpct,1)}٪)`))],
+   ["أقرب بين الدرجات",...TIERS.map(t=>{const c=closerGrade(S[t.k]);return cellR(c.k,c.m.map(v=>fmt(v)).join(" ← ")+" كم")})],
+   ["السفر القصير",...TIERS.map(t=>cellR(grade(S[t.k].wk34,L.travel),`${fmt(S[t.k].wk34)} كم للنادي`))]];
+  const tHead=["المعيار",...TIERS.map(t=>`${t.label}<br><small>${t.sub}</small>${t.mine?'<span class="tag">المعتمد</span>':""}`)];
+  $("#p-structure").innerHTML=`
+  <h2>هيكل الدوريات</h2>
+  <p>أولاً كم درجة نحتاج وأي درجة وطنية وأي درجة إقليمية، ثم كم نادياً وكم مجموعة في كل درجة. الأندية في الجدولين تُوضع على مدينة مركز منطقتها، والمسافات بالطريق. هذه الأرقام محسوبة في نموذج المشروع ومثبّتة على مسافات الطريق (الأساس العلوي لا يغيّرها)، أما الألوان فتتبع الحدود أعلاه.</p>
+  <h3>السؤال الأول: عدد الدرجات وشكل كل درجة</h3>
+  ${tbl("t-depth",dHead,dRows)}
+  <p class="note">الخيار 3 درجات يقرّب الأندية كثيراً لكن قفزة الأندية بين الدرجات كبيرة؛ 5 درجات تُبقي آخر درجتين قريبتين جداً. إعادة التجميع الإقليمي مرتين تناسب 13 منطقة. ${copyBtn("t-depth")}</p>
+  <h3>السؤال الثاني: كم نادياً في كل درجة وكم مجموعة</h3>
+  ${tbl("t-tiers",tHead,tRows)}
+  <p class="note">أندية اليوم: ${D.todayN} نادياً (18 · 32 · 40 · 61). ${copyBtn("t-tiers")}</p>`;
+}
+
+function renderGroupTable(id,e,n){
+  return tbl(id,["المجموعة","المناطق","السكان (مليون)","الأندية القوية","متوسط المسافة","كم للنادي","أطول رحلة"],
+    e.per.map((p,i)=>[`م${i+1}`,names(p.regs),fmt(p.pop/1e6,1),p.strong,p.regs.length>1?fmt(p.mean):"80 (داخل المنطقة)",fmt(p.km),p.regs.length>1?fmt(p.leg):"—"]));
+}
+let builder={groups:null,n:16};
+function pThird(){
+  const L=LM();
+  const rows=Object.keys(D.third).map(k=>{const e=evalGroups(D.third[k]);
+    return[`${k} ${THIRD_NAMES[k]}${k==="E"?'<span class="tag">المعتمد</span>':""}`,
+      cellR(grade(e.share,COM.str3),`أكبر مجموعة ${fmt(e.share)}٪ من الأندية القوية`),
+      cellR(grade(e.ratio,COM.gap),`${fmt(e.ratio,1)}× بين أكبر مجموعة وأصغرها`),
+      cellR(grade(e.km,L.travel),`${fmt(e.km)} كم للنادي`),
+      cellR(grade(e.leg,L.leg3),`${fmt(e.leg)} كم`)]});
+  const detail=Object.keys(D.third).map(k=>`<h3>${k} ${THIRD_NAMES[k]}</h3>${renderGroupTable("g3-"+k,evalGroups(D.third[k]))}`).join("");
+  if(!builder.groups)builder.groups=D.third.E.map(g=>g.slice());
+  $("#p-third").innerHTML=`
+  <h2>توزيع الدرجة الثالثة</h2>
+  <p>كيف تُقسَّم المناطق الـ13 إلى 5 مجموعات في الدرجة الثالثة. في كل مجموعة 16 نادياً (30 مباراة)، ومتوسط المسافة محسوب بين المناطق بوزن متساوٍ لكل منطقة؛ المجموعة التي فيها منطقة واحدة تُحسب بـ80 كم داخل المنطقة، أي 2,400 كم للنادي.</p>
+  ${tbl("t-third",["الخيار","قوة الأندية متوازنة؟","تمثيل السكان عادل؟","السفر القصير","أطول رحلة"],rows)}
+  <p class="note">الأندية القوية = أندية الدرجتين الأولى والثانية اليوم (50 نادياً). ${copyBtn("t-third")}</p>
+  <details open><summary>ابنِ توزيعك الخاص</summary>
+    <p class="note">اختر مجموعة لكل منطقة. اترك مجموعة فارغة إن لم تحتجها.</p>
+    <div class="row" id="bPre"><label>ابدأ من:</label>${Object.keys(D.third).map(k=>`<button class="ghost" type="button" data-pre="${k}">${k} ${THIRD_NAMES[k]}</button>`).join("")}<label>أندية المجموعة: <input type="number" id="bN" min="4" max="30" value="${builder.n}"></label></div>
+    <div class="grid g4" id="bSel" style="margin-top:10px"></div>
+    <div id="bOut" style="margin-top:12px"></div>
+  </details>
+  <details><summary>تفاصيل كل خيار جاهز</summary>${detail}</details>`;
+  drawBuilder();
+  $$("#bPre [data-pre]").forEach(b=>b.addEventListener("click",()=>{builder.groups=D.third[b.dataset.pre].map(g=>g.slice());drawBuilder()}));
+  $("#bN").addEventListener("change",e=>{builder.n=Math.max(4,Number(e.target.value)||16);drawBuilder()});
+}
+function drawBuilder(){
+  const k=Math.max(2,builder.groups.length+0);const assign={};builder.groups.forEach((g,gi)=>g.forEach(r=>assign[r]=gi));
+  const G=7;
+  $("#bSel").innerHTML=D.regions.map((r,i)=>`<label>${r.ar}<br><select data-r="${i}">${Array.from({length:G},(_,gi)=>`<option value="${gi}"${assign[i]===gi?" selected":""}>مجموعة ${gi+1}</option>`).join("")}</select></label>`).join("");
+  $$("#bSel select").forEach(s=>s.addEventListener("change",()=>{
+    const gs=Array.from({length:G},()=>[]);$$("#bSel select").forEach(x=>gs[Number(x.value)].push(Number(x.dataset.r)));
+    builder.groups=gs.filter(g=>g.length);drawBuilder();}));
+  const e=evalGroups(builder.groups,builder.n),L=LM();
+  $("#bOut").innerHTML=`<div class="row"><span>${cellR(grade(e.share,COM.str3),`أكبر مجموعة ${fmt(e.share)}٪ من الأندية القوية`)}</span><span>${cellR(grade(e.ratio,COM.gap),`${fmt(e.ratio,1)}× بين أكبر مجموعة وأصغرها`)}</span><span>${cellR(grade(e.km,L.travel),`${fmt(e.km)} كم للنادي`)}</span><span>${cellR(grade(e.leg,L.leg3),`أطول رحلة ${fmt(e.leg)} كم`)}</span></div>${renderGroupTable("g3-b",e,builder.n)}`;
+}
+
+let secondGrp="E",secondCustom=null;
+function pSecond(){
+  const L=LM(),g=D.third[secondGrp];
+  const list=splits(g).map(s=>evalSplit(s)).sort((a,b)=>a.km-b.km);
+  const rows=list.map((s,i)=>{const nm=secondGrp==="E"?SPLIT_NAMES[s.a.join()]||"":"";
+    return[`${i+1}${nm?` ${nm}`:""}${secondGrp==="E"&&s.a.join()==="0,1,4"?'<span class="tag">الموصى به</span>':""}`,
+      s.a.map(x=>"م"+(x+1)).join("+")+" مقابل "+[0,1,2,3,4].filter(x=>!s.a.includes(x)).map(x=>"م"+(x+1)).join("+"),
+      cellR(grade(s.share,COM.str2),`${fmt(s.share)}٪ من الأندية القوية في الأكبر`),
+      cellR(grade(s.ratio,COM.gap2),`${fmt(s.ratio,2)}× بين المجموعتين`),
+      cellR(grade(s.km,L.travel2),`${fmt(s.km)} كم للنادي`),
+      cellR(grade(s.leg,L.leg2),`${fmt(s.leg)} كم`)]});
+  $("#p-second").innerHTML=`
+  <h2>توزيع الدرجة الثانية</h2>
+  <p>تُبنى مجموعتا الثانية (16 نادياً لكل منها) من مجموعات الثالثة الخمس: ثلاث مجموعات مقابل اثنتين، فيكون عدد الاحتمالات 10. اختر تجميع الثالثة الذي تبني عليه.</p>
+  <div class="row"><label>تجميع الثالثة: <select id="sg">${Object.keys(D.third).map(k=>`<option value="${k}"${k===secondGrp?" selected":""}>${k} ${THIRD_NAMES[k]}</option>`).join("")}</select></label></div>
+  <p class="note">المجموعات: ${g.map((x,i)=>`م${i+1}: ${names(x)}`).join(" · ")}</p>
+  ${tbl("t-second",["التقسيم (مرتب بالأقصر سفراً)","الجمع","قوة الأندية متوازنة؟","تمثيل السكان عادل؟","السفر القصير","أطول رحلة"],rows)}
+  <p class="note">${copyBtn("t-second")}</p>
+  <details><summary>ابنِ تقسيمك الخاص للثانية (مجموعتان من المناطق الـ13)</summary>
+    <div class="grid g4" id="sSel"></div><div id="sOut" style="margin-top:12px"></div></details>`;
+  $("#sg").addEventListener("change",e=>{secondGrp=e.target.value;pSecond()});
+  if(!secondCustom)secondCustom=D.regions.map((_,i)=>list[0].groups[0].includes(i)?0:1);
+  $("#sSel").innerHTML=D.regions.map((r,i)=>`<label>${r.ar}<br><select data-r="${i}"><option value="0"${secondCustom[i]===0?" selected":""}>مجموعة 1</option><option value="1"${secondCustom[i]===1?" selected":""}>مجموعة 2</option></select></label>`).join("");
+  $$("#sSel select").forEach(s=>s.addEventListener("change",()=>{secondCustom[Number(s.dataset.r)]=Number(s.value);drawSecondCustom()}));
+  drawSecondCustom();
+}
+function drawSecondCustom(){
+  const a=[],b=[];secondCustom.forEach((v,i)=>(v===0?a:b).push(i));
+  if(!a.length||!b.length){$("#sOut").innerHTML='<p class="note">ضع منطقة واحدة على الأقل في كل مجموعة.</p>';return}
+  const e=evalGroups([a,b]),L=LM();
+  $("#sOut").innerHTML=`<div class="row"><span>${cellR(grade(e.share,COM.str2),`${fmt(e.share)}٪ من الأندية القوية في الأكبر`)}</span><span>${cellR(grade(e.ratio,COM.gap2),`${fmt(e.ratio,2)}× بين المجموعتين`)}</span><span>${cellR(grade(e.km,L.travel2),`${fmt(e.km)} كم للنادي`)}</span><span>${cellR(grade(e.leg,L.leg2),`أطول رحلة ${fmt(e.leg)} كم`)}</span></div>${renderGroupTable("g2-b",e)}`;
+}
+
+/* ---------- costs ---------- */
+function overrides(){
+  const m={};COST.over.split(/\n/).forEach(l=>{const p=l.split(/[,\t;]/).map(x=>x.trim());if(p.length<3)return;
+    const f=x=>D.regions.findIndex(r=>r.id.toLowerCase()===x.toLowerCase()||r.ar===x);
+    const a=f(p[0]),b=f(p[1]),v=Number(p[2]);if(a>=0&&b>=0&&isFinite(v)){m[a+"|"+b]=v;m[b+"|"+a]=v}});return m}
+function fareFn(k=1){const ov=overrides();return(a,b)=>a===b?0:(ov[a+"|"+b]!=null?ov[a+"|"+b]:(COST.base+COST.perkm*D.straight[a][b]))*k}
+function costGroup(regsList,n,F,real){ // regsList: region index per club (real) or region set (design)
+  let s=0,c=0;
+  for(let i=0;i<regsList.length;i++)for(let j=i+1;j<regsList.length;j++){s+=F(regsList[i],regsList[j]);c++}
+  return (n-1)*COST.pax*2*(s/c);
+}
+function costs(k){
+  const F=fareFn(k),out={};
+  const club=t=>D.clubs.filter(c=>c[0]===t);
+  const t2=club(2).map(c=>c[3]);out.t2={per:costGroup(t2,18,F),n:18};
+  const byG=t=>{const m={};club(t).forEach(c=>(m[c[4]]=m[c[4]]||[]).push(c[3]));return Object.values(m)};
+  const g3=byG(3),g4=byG(4);
+  out.s_today={n:32,tot:g3.reduce((s,g)=>s+costGroup(g,g.length,F)*g.length,0)};out.s_today.per=out.s_today.tot/32;
+  out.t_today={n:40,tot:g4.reduce((s,g)=>s+costGroup(g,g.length,F)*g.length,0)};out.t_today.per=out.t_today.tot/40;
+  const tg=D.third[costs.grp||"E"];
+  const sel=splits(tg).find(s=>s.a.join()===(costs.split||"0,1,4"));
+  out.s_new={n:32,tot:sel.groups.reduce((s,g)=>s+costGroup(g,16,F)*16,0)};out.s_new.per=out.s_new.tot/32;
+  out.t_new={n:80,tot:tg.reduce((s,g)=>s+(g.length>1?costGroup(g,16,F)*16:0),0)};out.t_new.per=out.t_new.tot/80;
+  return out;
+}
+function pCosts(){
+  costs.grp=costs.grp||"E";costs.split=costs.split||"0,1,4";
+  const sp=COST.spread/100,mid=costs(1),lo=costs(1-sp),hi=costs(1+sp);
+  const row=(name,key,newKey)=>{
+    const w=(o,k)=>o[k]?o[k]:null;
+    const per=(o,k)=>fmt(o[k].per/1000),tot=(o,k)=>fmt(o[k].tot!=null?o[k].tot/1e6:o[k].per*o[k].n/1e6,1);
+    return[`<b>${name}</b>`,`${per(mid,key)} <small>(${per(lo,key)} إلى ${per(hi,key)})</small>`,newKey?`${per(mid,newKey)} <small>(${per(lo,newKey)} إلى ${per(hi,newKey)})</small>`:"بلا تغيير",tot(mid,key),newKey?tot(mid,newKey):"بلا تغيير"];
+  };
+  const rows=[row("الأولى (18 نادياً)","t2"),row("الثانية (32 نادياً)","s_today","s_new"),row("الثالثة (اليوم 40، المقترح 80)","t_today","t_new")];
+  const totalNow=mid.t2.per*18+mid.s_today.tot+mid.t_today.tot,totalNew=mid.t2.per*18+mid.s_new.tot+mid.t_new.tot;
+  const F=fareFn(1);
+  const mat=D.regions.map((r,i)=>`<tr><th>${r.ar}</th>${D.regions.map((q,j)=>`<td>${i===j?"—":fmt(F(i,j))}</td>`).join("")}</tr>`).join("");
+  $("#p-costs").innerHTML=`
+  <h2>تكاليف السفر بالطيران</h2>
+  <div class="warn"><b>تقدير وليس عرض أسعار.</b> لم أحصل على أسعار تذاكر حقيقية لكل أزواج المناطق، فاستخدمت معادلة وضعتها: سعر التذكرة ذهاباً = ${fmt(COST.base)} ريال + ${COST.perkm} ريال لكل كم بخط مستقيم. الأسعار المنشورة التي وجدتها عروض أو بلا تاريخ (طيران ناس من 179 إلى 279 ريالاً للاتجاه الواحد، والسعودية من 200 إلى 420 للرياض والمدينة خارج الموسم، والرياض وأبها ذهاباً وإياباً من 590)، وهي تؤيد حجم الرقم فقط. الصق أسعارك الحقيقية في الخانة السفلية لتحلّ محل المعادلة.</div>
+  <div class="card"><div class="row">
+    <label>عدد المسافرين <input type="number" id="cPax" value="${COST.pax}" min="1"></label>
+    <label>السعر الثابت (ريال) <input type="number" id="cBase" value="${COST.base}"></label>
+    <label>لكل كم (ريال) <input type="number" step="0.01" id="cKm" value="${COST.perkm}"></label>
+    <label>هامش الأسعار ± ٪ <input type="number" id="cSp" value="${COST.spread}"></label>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label>تجميع الثالثة المقترح <select id="cG">${Object.keys(D.third).map(k=>`<option value="${k}"${k===costs.grp?" selected":""}>${k} ${THIRD_NAMES[k]}</option>`).join("")}</select></label>
+    <label>تقسيم الثانية <select id="cS">${splits(D.third[costs.grp]).map(s=>`<option value="${s.a.join()}"${s.a.join()===costs.split?" selected":""}>${costs.grp==="E"&&SPLIT_NAMES[s.a.join()]?SPLIT_NAMES[s.a.join()]:s.a.map(x=>"م"+(x+1)).join("+")}</option>`).join("")}</select></label>
+  </div></div>
+  <p>تكلفة النادي في الموسم = عدد الرحلات خارج الأرض × المسافرين × 2 (ذهاب وإياب) × متوسط سعر التذكرة بين مناطق المجموعة. الدرجة الرابعة (داخل المنطقة) والرحلات داخل المنطقة الواحدة تُنقل برّاً ولا تُحسب. الأولى والثانية والثالثة الحالية تُحسب بالأندية الفعلية على مدن مناطقها، والمقترح بالمناطق بوزن متساوٍ.</p>
+  ${tbl("t-cost",["الدرجة","اليوم: للنادي (ألف ريال)","المقترح: للنادي (ألف ريال)","اليوم: للدرجة كلها (مليون)","المقترح: للدرجة كلها (مليون)"],rows)}
+  <div class="grid g2" style="margin-top:12px"><div class="tile"><b>${fmt(totalNow/1e6,1)} مليون ريال</b><span>مجموع سفر الدرجات الثلاث اليوم</span></div><div class="tile"><b>${fmt(totalNew/1e6,1)} مليون ريال</b><span>مجموع الدرجات الثلاث في الهيكل المقترح</span></div></div>
+  <p class="note">لا يشمل: الفنادق والتنقل المحلي والإعاشة، ولا اتفاقيات الأسعار الجماعية. ${copyBtn("t-cost")}</p>
+  <details><summary>أسعار التذاكر الحقيقية (اختياري)</summary>
+    <p class="note">اكتب سطراً لكل مسار: المنطقة الأولى، المنطقة الثانية، السعر ذهاباً بالريال، مفصولة بفاصلة. الأسماء بالعربية أو الإنجليزية كما في جدول المناطق، مثال: <span class="ltr">Riyadh,Makkah,420</span></p>
+    <textarea id="cOver" placeholder="Riyadh,Makkah,420">${COST.over}</textarea>
+    <div class="row" style="margin-top:8px"><button class="act" id="cApply" type="button">تطبيق الأسعار</button></div></details>
+  <details><summary>جدول سعر التذكرة بين المناطق (ريال، اتجاه واحد)</summary><div class="scroll"><table id="t-fare" class="heat"><thead><tr><th></th>${D.regions.map(r=>`<th>${r.ar}</th>`).join("")}</tr></thead><tbody>${mat}</tbody></table></div><p class="note">${copyBtn("t-fare")}</p></details>`;
+  const upd=()=>{COST.pax=Number($("#cPax").value)||30;COST.base=Number($("#cBase").value)||0;COST.perkm=Number($("#cKm").value)||0;COST.spread=Number($("#cSp").value)||0;pCosts()};
+  ["#cPax","#cBase","#cKm","#cSp"].forEach(s=>$(s).addEventListener("change",upd));
+  $("#cG").addEventListener("change",e=>{costs.grp=e.target.value;costs.split="0,1,4";pCosts()});
+  $("#cS").addEventListener("change",e=>{costs.split=e.target.value;pCosts()});
+  $("#cApply").addEventListener("click",()=>{COST.over=$("#cOver").value;pCosts()});
+}
+
+/* ---------- data panels ---------- */
+function heat(Mx,id){
+  let mx=0;Mx.forEach((r,i)=>r.forEach((v,j)=>{if(i!==j)mx=Math.max(mx,v)}));
+  const col=v=>{const t=Math.min(1,v/mx);return `background:color-mix(in srgb,var(--brand) ${Math.round(8+t*55)}%,var(--surface))`};
+  return `<div class="scroll"><table id="${id}" class="heat"><thead><tr><th></th>${D.regions.map(r=>`<th>${r.ar}</th>`).join("")}</tr></thead><tbody>${Mx.map((r,i)=>`<tr><th>${D.regions[i].ar}</th>${r.map((v,j)=>`<td style="${i===j?"":col(v)}">${i===j?"80":fmt(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function pRegions(){
+  const tot=D.regions.reduce((a,r)=>a.map((x,i)=>x+r.c[i]),[0,0,0,0,0]);
+  const rows=D.regions.map(r=>[`${r.ar} <small class="ltr">${r.id}</small>`,`${r.hubAr}`,fmt(r.lat,4),fmt(r.lon,4),fmt(r.pop),...r.c,r.c[1]+r.c[2]]);
+  rows.push(["<b>المجموع</b>","","","",fmt(D.regions.reduce((s,r)=>s+r.pop,0)),...tot,tot[1]+tot[2]]);
+  $("#p-regions").innerHTML=`
+  <h2>المناطق والمسافات</h2>
+  <p>كل نادٍ يوضع في مدينة مركز منطقته، والمسافة بين منطقتين هي مسافة السيارة بين مدينتي المركزين كما في قوقل مابس، ومسافة النادي إلى زميله في المنطقة نفسها 80 كم (افتراضي). إحداثيات مراكز المناطق أدخلتها من معرفتي العامة وليس لها مصدر رسمي، والسكان من تعداد 2022 (نُقلت من عمل سابق ولم أعد التحقق منها).</p>
+  ${tbl("t-reg",["المنطقة","مدينة المركز","خط العرض","خط الطول","السكان","دوري روشن","الأولى","الثانية","الثالثة","الرابعة","الأندية القوية (الأولى + الثانية)"],rows)}
+  <p class="note">${copyBtn("t-reg")}</p>
+  <h3>المسافة بين المناطق (كم) — ${mode==="road"?"بالطريق":"بخط مستقيم"}</h3>
+  ${heat(M(),"t-mat")}
+  <p class="note">القطر (المنطقة نفسها) 80 كم افتراضاً. ${copyBtn("t-mat")}</p>
+  <h3>الطريق مقابل الخط المستقيم</h3>
+  ${(()=>{let s=0,c=0,mn=9,mxr=0;D.regions.forEach((_,i)=>D.regions.forEach((_,j)=>{if(j>i){const r=D.road[i][j]/D.straight[i][j];s+=r;c++;mn=Math.min(mn,r);mxr=Math.max(mxr,r)}}));return `<p>الطريق أطول من الخط المستقيم بمتوسط ${fmt((s/c-1)*100)}٪ (من ${fmt((mn-1)*100)}٪ إلى ${fmt((mxr-1)*100)}٪ بين أزواج المناطق).</p>`})()}`;
+}
+let clubFilter={tier:"0",reg:"-1",q:""};
+const TIERN={1:"دوري روشن",2:"الأولى",3:"الثانية",4:"الثالثة",5:"الرابعة"};
+function pClubs(){
+  $("#p-clubs").innerHTML=`
+  <h2>الأندية اليوم</h2>
+  <p>قائمة أندية موسم 2026-27 من ملف الاتحاد الذي زوّدتني به: ${D.clubs.length} نادياً. كل ناد يُحسب في المنطقة الإدارية لمدينته.</p>
+  <div class="row"><label>الدرجة <select id="fT"><option value="0">الكل</option>${[1,2,3,4,5].map(t=>`<option value="${t}"${clubFilter.tier==t?" selected":""}>${TIERN[t]}</option>`).join("")}</select></label>
+  <label>المنطقة <select id="fR"><option value="-1">الكل</option>${D.regions.map((r,i)=>`<option value="${i}"${clubFilter.reg==i?" selected":""}>${r.ar}</option>`).join("")}</select></label>
+  <label>بحث <input type="text" id="fQ" value="${clubFilter.q}" placeholder="اسم نادٍ أو مدينة"></label></div>
+  <div id="cl" style="margin-top:10px"></div>
+  <h3>المجموعات الحالية للثانية والثالثة وكم تسافر</h3><div id="grp"></div>`;
+  const draw=()=>{
+    const r=D.clubs.filter(c=>(clubFilter.tier==="0"||c[0]==clubFilter.tier)&&(clubFilter.reg==="-1"||c[3]==clubFilter.reg)&&(!clubFilter.q||(c[1]+c[2]).includes(clubFilter.q)));
+    $("#cl").innerHTML=tbl("t-clubs",["#","النادي","المدينة","المنطقة","الدرجة","المجموعة"],r.map((c,i)=>[i+1,c[1],c[2],rn(c[3]),TIERN[c[0]],c[4]||"—"]))+`<p class="note">${r.length} نادياً ${copyBtn("t-clubs")}</p>`;
+  };
+  $("#fT").addEventListener("change",e=>{clubFilter.tier=e.target.value;draw()});
+  $("#fR").addEventListener("change",e=>{clubFilter.reg=e.target.value;draw()});
+  $("#fQ").addEventListener("input",e=>{clubFilter.q=e.target.value.trim();draw()});
+  draw();
+  const Mx=M(),rows=[];
+  [3,4].forEach(t=>{const m={};D.clubs.filter(c=>c[0]===t).forEach(c=>(m[c[4]]=m[c[4]]||[]).push(c[3]));
+    Object.keys(m).sort().forEach(g=>{const rg=m[g],mean=clubsMean(rg,Mx),cnt={};rg.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+      rows.push([TIERN[t],g,rg.length,Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([x,v])=>`${rn(x)} ${v}`).join("، "),fmt(mean),fmt((rg.length-1)*2*mean)])})});
+  $("#grp").innerHTML=tbl("t-grp",["الدرجة","المجموعة","الأندية","الأندية حسب المنطقة","متوسط المسافة (كم)","كم للنادي في الموسم"],rows)+`<p class="note">محسوبة بالأندية الفعلية على مدن مراكز مناطقها (${mode==="road"?"بالطريق":"بخط مستقيم"}). ${copyBtn("t-grp")}</p>`;
+}
+function hav(a,b,c,d){const R=6371,p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function pDistance(){
+  const opt=C.n.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+  $("#p-distance").innerHTML=`
+  <h2>مسافة بين مدينتين</h2>
+  <p>مسافات السيارة وزمنها من جدول قوقل مابس المحفوظ لدى مشروع «City cluster validation»: ${C.n.length} مدينة. بعض الأزواج غير موجودة في الجدول وتظهر «غير متوفرة».</p>
+  <div class="card"><div class="row"><label>من <select id="dA">${opt}</select></label><label>إلى <select id="dB">${opt}</select></label></div><div id="dOut" style="margin-top:12px"></div></div>`;
+  $("#dA").value=C.n.indexOf("الرياض");$("#dB").value=C.n.indexOf("جدة");
+  const up=()=>{const a=Number($("#dA").value),b=Number($("#dB").value);
+    const k=C.km[a][b],m=C.min[a][b],st=hav(C.lat[a],C.lon[a],C.lat[b],C.lon[b]);
+    const fare=COST.base+COST.perkm*st;
+    $("#dOut").innerHTML=a===b?"<p>اختر مدينتين مختلفتين.</p>":`<div class="grid g4"><div class="tile"><b>${k==null?"غير متوفرة":fmt(k)+" كم"}</b><span>مسافة السيارة</span></div><div class="tile"><b>${m==null?"—":`${Math.floor(m/60)} س ${m%60} د`}</b><span>زمن السيارة</span></div><div class="tile"><b>${fmt(st)} كم</b><span>خط مستقيم${k?` (الطريق أطول بـ${fmt((k/st-1)*100)}٪)`:""}</span></div><div class="tile"><b>${fmt(fare)} ريال</b><span>تذكرة طيران تقديرية ذهاباً (معادلة قسم التكاليف)</span></div></div>`};
+  $("#dA").addEventListener("change",up);$("#dB").addEventListener("change",up);up();
+}
+
+function pLog(){
+  const tl=(h,...p)=>`<div class="tl"><h4>${h}</h4>${p.map(x=>`<p>${x}</p>`).join("")}</div>`;
+  $("#p-log").innerHTML=`
+  <h2>الافتراضات وسجل العمل</h2>
+  <h3>ما يجب أن تعرفه عن الأرقام</h3>
+  <div class="card">
+    <p><b>حدود التقييم</b> وضعتها أنا للنقاش وليست من الاتحاد. لما انتقلنا من الخط المستقيم إلى الطريق رفعت حدود المسافة الأربعة بنحو 25٪ (الطريق أطول من المستقيم بـ24٪ في المتوسط) لتعبّر الألوان عن التصميم وليس عن تغيّر الطريقة.</p>
+    <p><b>مسافات الطريق</b> أخذتها من جدول قوقل مابس في مشروع «City cluster validation» (ملف clusters/map.html في مستودع khitba)، ولم أتصل بقوقل بنفسي ولم أعد فحصها.</p>
+    <p><b>الأندية</b> تُوضع على مدينة مركز منطقتها وليس مدينتها الفعلية. 31 بلدة صغيرة من بلدات الأندية ناقصة من جدول المسافات، وطلبتُ من المشروع الآخر إكمالها.</p>
+    <p><b>إحداثيات مراكز المناطق</b> من معرفتي العامة. <b>السكان</b> من تعداد 2022 منقولة من عمل سابق. <b>رقم 1,718 نادياً</b> (سجل الهواة) من عمل سابق ولم أتحقق منه.</p>
+    <p><b>الأولى والثانية والثالثة بـ16 نادياً</b> في الهيكل المقترح، وتصميما الثلاث درجات والخمس درجات افتراضان مني.</p>
+    <p><b>تكاليف الطيران</b> بمعادلة تقديرية (انظر قسم التكاليف)، وليست أسعار تذاكر فعلية.</p>
+    <p><b>الأندية القوية</b> = أندية الأولى والثانية اليوم (50 نادياً). دوري روشن خارج السؤال.</p>
+  </div>
+  <h3>ما زال مفتوحاً</h3>
+  <div class="card">
+    <p>• أسئلة الصعود والهبوط والجدولة (S05 فما بعد): لم تُبنَ لأني لا أملك نصوصها.</p>
+    <p>• أي تقسيم للثانية هو المعتمد: «شرق مقابل غرب» أم «الساحل مقابل الداخل».</p>
+    <p>• مسافات البلدات الـ31 الناقصة من المشروع الآخر، ثم احتساب كل نادٍ من بلدته الفعلية.</p>
+    <p>• استبدال معادلة أسعار الطيران بأسعار حقيقية من وكيل سفر الاتحاد.</p>
+  </div>
+  <h3>سجل العمل بالترتيب</h3>
+  ${tl("1. توزيع المناطق على مجموعات الثالثة","جرّبت كل الطرق الممكنة لتقسيم المناطق الـ13 إلى 5 مجموعات بأحجام (3،3،3،2،2) و(4،3،2،2،2) وحسبت لكل طريقة السفر وأطول رحلة وتوازن السكان.","اخترت منها: الأقرب جواراً (أقصر سفر)، أزواج حسب الحجم (متوازن)، فصل المناطق الكبرى، مجموعة وسطى واسعة. ثم أضفت يدوياً «الشرقية منفردة» وهي التي اعتُمدت.")}
+  ${tl("2. توزيع الثانية","من مجموعات الثالثة الخمس: كل الاحتمالات العشرة لتجميع ثلاث مقابل اثنتين في مجموعتي الثانية، ثم قارنتها في السفر وأطول رحلة وتوازن السكان وتوزيع الأندية القوية.")}
+  ${tl("3. عدد الدرجات وعدد الأندية في كل درجة","بنيت سلاسل متداخلة (مثل 18-6-2 و27-9-3) ثم اعتمدت 13-5-2 كتصميم مقترح، وصغتُ خيارات 3 و4 و5 درجات بمفهوم «وطني / إقليمي أقرب / إقليمي حسب المناطق الـ13» دون تحديد أعداد.")}
+  ${tl("4. إعادة هيكلة العرض","حُذف تحليل الدوريات والكنوك أوت، ودُمج السؤال الأول (الدرجات) مع السؤال الثالث، وأُضيفت معايير تقييم للسؤال الأول (القفزات التدريجية والأقرب بين الدرجات والسفر القصير)، وصارت شرائح التقييم بجمل واضحة بدل الأسهم.")}
+  ${tl("5. بيانات الأندية الفعلية","استبدلت القائمة القديمة بملف الاتحاد: 169 نادياً (18 روشن، 18 أولى، 32 ثانية، 40 ثالثة، 61 رابعة). أصبح مجموع الدرجات الأولى إلى الرابعة 151 ونجران بلا نادٍ في الرابعة.","اكتشفت أن مجموعتي الثانية الفعليتين تسافران أكثر مما افترضته سابقاً (كنت أفترض أفضل تقسيم ممكن)، فصُحّح الرقم وأُعلن في الملحق.")}
+  ${tl("6. مسافات الطريق","استبدلت الخط المستقيم بمسافات السيارة من قوقل مابس. ارتفعت أرقام السفر، فرفعت حدود المسافة 25٪.","في هذه المرحلة اكتشفت خطأً مني: قيمٌ قديمة (بالخط المستقيم) بقيت في أرقام «الأقرب بين الدرجات» و«السفر القصير» للخيارات A وC إلى F في شريحة الدرجات، وصُحّحت قبل بناء هذا الموقع.")}
+  ${tl("7. تكاليف السفر","أضفت تقدير تكلفة الطيران لـ30 شخصاً بمعادلة سعر تقديرية، وأتاحت هذه الصفحة استبدالها بأسعار حقيقية.")}
+  ${tl("8. هذا الموقع","جمعت كل ما سبق في أداة واحدة تُحسب فيها الأرقام من البيانات بدل أن تكون جامدة في شرائح.")}`;
+}
+
+/* ---------- router ---------- */
+const PANELS={summary:pSummary,structure:pStructure,third:pThird,second:pSecond,costs:pCosts,regions:pRegions,clubs:pClubs,distance:pDistance,log:pLog};
+let cur="summary";
+function renderAll(){ if(!D)return; PANELS[cur](); }
+function route(){
+  const h=location.hash.replace("#","");cur=PANELS[h]?h:"summary";
+  $$("#tabs a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.t===cur)); $$("#tabs a").forEach(a=>{if(a.dataset.t===cur)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $$("section.panel").forEach(s=>s.hidden=s.id!=="p-"+cur);
+  renderAll();window.scrollTo?.(0,0);
+}
+$("#tabs").innerHTML=TABS.map(([k,l])=>`<a href="#${k}" data-t="${k}">${l}</a>`).join("");
+window.addEventListener("hashchange",route);
+Promise.all([fetch("data.json").then(r=>r.json()),fetch("cities.json").then(r=>r.json())]).then(([d,c])=>{D=d;C=c;setMode("road");route()}).catch(e=>{document.querySelector("main").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>'});
+</script>
+</body>
+</html>
