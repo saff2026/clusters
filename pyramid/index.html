@@ -158,7 +158,7 @@ const LIM0={
 };
 const COM0={step:[3,4],newc:[20,25],gap:[5,10],str3:[30,40],str2:[60,70],gap2:[1.5,3],close:[0.85]};
 let LIM=JSON.parse(JSON.stringify(LIM0)), COM=JSON.parse(JSON.stringify(COM0));
-const COST={pax:30,base:219,perkm:0.019,lo:0.82,hi:1.46,over:""};
+const COST={pax:30,base:219,perkm:0.019,lo:0.82,hi:1.46,thr:500,over:""};
 const grade=(v,[a,b])=>v==null||!isFinite(v)?"r":(v<=a?"g":(v<=b?"a":"r"));
 const M=()=>mode==="road"?D.road:D.straight;
 const LM=()=>LIM[mode];
@@ -374,11 +374,23 @@ function overrides(){
   const m={};COST.over.split(/\n/).forEach(l=>{const p=l.split(/[,\t;]/).map(x=>x.trim());if(p.length<3)return;
     const f=x=>D.regions.findIndex(r=>r.id.toLowerCase()===x.toLowerCase()||r.ar===x);
     const a=f(p[0]),b=f(p[1]),v=Number(p[2]);if(a>=0&&b>=0&&isFinite(v)){m[a+"|"+b]=v;m[b+"|"+a]=v}});return m}
-function fareFn(k=1){const ov=overrides();return(a,b)=>a===b?0:(ov[a+"|"+b]!=null?ov[a+"|"+b]:(COST.base+COST.perkm*D.straight[a][b]))*k}
+function fareFn(k=1){const ov=overrides();return(a,b)=>(a===b||D.road[a][b]<=COST.thr)?0:(ov[a+"|"+b]!=null?ov[a+"|"+b]:(COST.base+COST.perkm*D.straight[a][b]))*k}
 function costGroup(regsList,n,F,real){ // regsList: region index per club (real) or region set (design)
   let s=0,c=0;
   for(let i=0;i<regsList.length;i++)for(let j=i+1;j<regsList.length;j++){s+=F(regsList[i],regsList[j]);c++}
   return (n-1)*COST.pax*2*(s/c);
+}
+function townFare(a,b,k,ov){
+  const ia=cidx(a[0]),ib=cidx(b[0]);if(ia===ib)return 0;
+  const st=townStraight(a[0],b[0]),rd=townKm(a[0],b[0],"road"),d=rd==null?st*1.24:rd;if(d<=COST.thr)return 0;
+  const o=a[1]!==b[1]?ov[a[1]+"|"+b[1]]:null;return (o!=null?o:(COST.base+COST.perkm*st))*k}
+function perClub(){
+  const ov=overrides(),rows=[],D3={2:"الأولى",3:"الثانية",4:"الثالثة"};
+  [2,3,4].forEach(t=>{const g={};D.clubs.filter(c=>c[0]===t).forEach(c=>(g[c[4]||"-"]=g[c[4]||"-"]||[]).push(c));
+    Object.keys(g).sort().forEach(k=>g[k].forEach(c=>{let fl=0,bus=0,sum=0;
+      g[k].forEach(o=>{if(o===c)return;const f=townFare([c[2],c[3]],[o[2],o[3]],1,ov);if(f>0){fl++;sum+=f*COST.pax*2}else bus++});
+      rows.push({t,tn:D3[t],g:k==="-"?"—":k.replace("المجموعة ","م"),club:c[1],town:c[2],fl,bus,cost:sum})}))});
+  return rows;
 }
 function costGroupT(cl,F){ // cl: array of [city,regionIdx] (today's real clubs, by town)
   let s=0,c=0;for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++){s+=F(cl[i],cl[j]);c++}
@@ -386,7 +398,7 @@ function costGroupT(cl,F){ // cl: array of [city,regionIdx] (today's real clubs,
 }
 function costs(k){
   const F=fareFn(k),out={},ov=overrides();
-  const TF=(a,b)=>{const ia=cidx(a[0]),ib=cidx(b[0]);if(ia===ib)return 0;const o=a[1]!==b[1]?ov[a[1]+"|"+b[1]]:null;return (o!=null?o:(COST.base+COST.perkm*townStraight(a[0],b[0])))*k};
+  const TF=(a,b)=>townFare(a,b,k,ov);
   const club=t=>D.clubs.filter(c=>c[0]===t);
   const t2=club(2).map(c=>[c[2],c[3]]);out.t2={per:costGroupT(t2,TF),n:18};
   const byG=t=>{const m={};club(t).forEach(c=>(m[c[4]]=m[c[4]]||[]).push([c[2],c[3]]));return Object.values(m)};
@@ -418,6 +430,7 @@ function pCosts(){
     <label>عدد المسافرين <input type="number" id="cPax" value="${COST.pax}" min="1"></label>
     <label>السعر الثابت (ريال) <input type="number" id="cBase" value="${COST.base}"></label>
     <label>لكل كم (ريال) <input type="number" step="0.01" id="cKm" value="${COST.perkm}"></label>
+    <label>حد الطيران (كم بالطريق) <input type="number" id="cThr" value="${COST.thr}"></label>
     <label>مضاعف الحد الأدنى <input type="number" step="0.01" id="cLo" value="${COST.lo}"></label>
     <label>مضاعف الحد الأعلى <input type="number" step="0.01" id="cHi" value="${COST.hi}"></label>
   </div>
@@ -425,19 +438,27 @@ function pCosts(){
     <label>تجميع الثالثة المقترح <select id="cG">${Object.keys(D.third).map(k=>`<option value="${k}"${k===costs.grp?" selected":""}>${k} ${THIRD_NAMES[k]}</option>`).join("")}</select></label>
     <label>تقسيم الثانية <select id="cS">${splits(D.third[costs.grp]).map(s=>`<option value="${s.a.join()}"${s.a.join()===costs.split?" selected":""}>${costs.grp==="E"&&SPLIT_NAMES[s.a.join()]?SPLIT_NAMES[s.a.join()]:s.a.map(x=>"م"+(x+1)).join("+")}</option>`).join("")}</select></label>
   </div></div>
-  <p>تكلفة النادي في الموسم = عدد الرحلات خارج الأرض × المسافرين × 2 (ذهاب وإياب) × متوسط سعر التذكرة بين مناطق المجموعة. الدرجة الرابعة (داخل المنطقة) والرحلات داخل المنطقة الواحدة تُنقل برّاً ولا تُحسب. الأولى والثانية والثالثة الحالية تُحسب بين البلدات الفعلية للأندية (ناديان في بلدة واحدة يذهبان برّاً)، والمقترح بين مراكز المناطق بوزن متساوٍ.</p>
+  <p>تكلفة النادي في الموسم = عدد الرحلات خارج الأرض × المسافرين × 2 (ذهاب وإياب) × متوسط سعر التذكرة بين مناطق المجموعة. الرحلة التي تزيد عن حد الطيران بالطريق (افتراضي 500 كم، وهو افتراض مني وتستطيع تغييره) تُحسب بالطيارة، وما دونها بالحافلة ولا تُحسب. الدرجة الرابعة (داخل المنطقة) لا تُحسب. الأولى والثانية والثالثة الحالية تُحسب بين البلدات الفعلية للأندية (ناديان في بلدة واحدة يذهبان برّاً)، والمقترح بين مراكز المناطق بوزن متساوٍ.</p>
   ${tbl("t-cost",["الدرجة","اليوم: للنادي (ألف ريال)","المقترح: للنادي (ألف ريال)","اليوم: للدرجة كلها (مليون)","المقترح: للدرجة كلها (مليون)"],rows)}
   <div class="grid g2" style="margin-top:12px"><div class="tile"><b>${fmt(totalNow/1e6,1)} مليون ريال</b><span>مجموع سفر الدرجات الثلاث اليوم</span></div><div class="tile"><b>${fmt(totalNew/1e6,1)} مليون ريال</b><span>مجموع الدرجات الثلاث في الهيكل المقترح</span></div></div>
   <p class="note">لا يشمل: الفنادق والتنقل المحلي والإعاشة، ولا اتفاقيات الأسعار الجماعية. ${copyBtn("t-cost")}</p>
+  <h3>كم يدفع كل نادٍ اليوم (الأولى والثانية والثالثة)</h3>
+  <p class="note">لكل نادٍ: مباريات الخروج عند كل منافس في مجموعته الفعلية؛ ما زاد عن حد الطيران يُحسب 30 شخصاً × 2 × سعر التذكرة. ${copyBtn("t-pc")}</p>
+  <div class="row"><label>الدرجة <select id="pcT"><option value="0">الكل</option><option value="2">الأولى</option><option value="3">الثانية</option><option value="4">الثالثة</option></select></label><label>ترتيب <select id="pcS"><option value="d">الأعلى تكلفة</option><option value="a">الأقل تكلفة</option><option value="n">الاسم</option></select></label></div>
+  <div id="pcOut"></div>
   <details><summary>أسعار التذاكر الحقيقية (اختياري)</summary>
     <p class="note">اكتب سطراً لكل مسار: المنطقة الأولى، المنطقة الثانية، السعر ذهاباً بالريال، مفصولة بفاصلة. الأسماء بالعربية أو الإنجليزية كما في جدول المناطق، مثال: <span class="ltr">Riyadh,Makkah,420</span></p>
     <textarea id="cOver" placeholder="Riyadh,Makkah,420">${COST.over}</textarea>
     <div class="row" style="margin-top:8px"><button class="act" id="cApply" type="button">تطبيق الأسعار</button></div></details>
   <details><summary>جدول سعر التذكرة بين المناطق (ريال، اتجاه واحد)</summary><div class="scroll"><table id="t-fare" class="heat"><thead><tr><th></th>${D.regions.map(r=>`<th>${r.ar}</th>`).join("")}</tr></thead><tbody>${mat}</tbody></table></div><p class="note">${copyBtn("t-fare")}</p></details>`;
-  const upd=()=>{COST.pax=Number($("#cPax").value)||30;COST.base=Number($("#cBase").value)||0;COST.perkm=Number($("#cKm").value)||0;COST.lo=Number($("#cLo").value)||1;COST.hi=Number($("#cHi").value)||1;pCosts()};
-  ["#cPax","#cBase","#cKm","#cLo","#cHi"].forEach(s=>$(s).addEventListener("change",upd));
+  const upd=()=>{COST.pax=Number($("#cPax").value)||30;COST.base=Number($("#cBase").value)||0;COST.perkm=Number($("#cKm").value)||0;COST.thr=Number($("#cThr").value)||0;COST.lo=Number($("#cLo").value)||1;COST.hi=Number($("#cHi").value)||1;pCosts()};
+  ["#cPax","#cBase","#cKm","#cLo","#cHi","#cThr"].forEach(s=>$(s).addEventListener("change",upd));
   $("#cG").addEventListener("change",e=>{costs.grp=e.target.value;costs.split="0,1,4";pCosts()});
   $("#cS").addEventListener("change",e=>{costs.split=e.target.value;pCosts()});
+  const drawPc=()=>{const T=$("#pcT").value,S=$("#pcS").value;let r=perClub().filter(x=>T==="0"||String(x.t)===T);
+    r.sort((a,b)=>S==="d"?b.cost-a.cost:S==="a"?a.cost-b.cost:a.club.localeCompare(b.club,"ar"));
+    $("#pcOut").innerHTML=tbl("t-pc",["الدرجة","المجموعة","النادي","البلدة","رحلات بالطيارة","رحلات بالحافلة","التكلفة (ألف ريال)"],r.map(x=>[x.tn,x.g,x.club,x.town,x.fl,x.bus,fmt(x.cost/1000)]))+`<p class="note">متوسط الفئة المعروضة: ${r.length?fmt(r.reduce((s,x)=>s+x.cost,0)/r.length/1000):0} ألف ريال للنادي.</p>`};
+  $("#pcT").addEventListener("change",drawPc);$("#pcS").addEventListener("change",drawPc);drawPc();
   $("#cApply").addEventListener("click",()=>{COST.over=$("#cOver").value;pCosts()});
 }
 
@@ -530,7 +551,7 @@ function pLog(){
   ${tl("4. إعادة هيكلة العرض","حُذف تحليل الدوريات والكنوك أوت، ودُمج السؤال الأول (الدرجات) مع السؤال الثالث، وأُضيفت معايير تقييم للسؤال الأول (القفزات التدريجية والأقرب بين الدرجات والسفر القصير)، وصارت شرائح التقييم بجمل واضحة بدل الأسهم.")}
   ${tl("5. بيانات الأندية الفعلية","استبدلت القائمة القديمة بملف الاتحاد: 169 نادياً (18 روشن، 18 أولى، 32 ثانية، 40 ثالثة، 61 رابعة). أصبح مجموع الدرجات الأولى إلى الرابعة 151 ونجران بلا نادٍ في الرابعة.","اكتشفت أن مجموعتي الثانية الفعليتين تسافران أكثر مما افترضته سابقاً (كنت أفترض أفضل تقسيم ممكن)، فصُحّح الرقم وأُعلن في الملحق.")}
   ${tl("6. مسافات الطريق","استبدلت الخط المستقيم بمسافات السيارة من قوقل مابس. ارتفعت أرقام السفر، فرفعت حدود المسافة 25٪.","في هذه المرحلة اكتشفت خطأً مني: قيمٌ قديمة (بالخط المستقيم) بقيت في أرقام «الأقرب بين الدرجات» و«السفر القصير» للخيارات A وC إلى F في شريحة الدرجات، وصُحّحت قبل بناء هذا الموقع.")}
-  ${tl("7. تكاليف السفر","حسبتُ تكلفة الطيران لـ30 شخصاً. في البداية استعملتُ معادلة وضعتُها (200 + 0.2 ريال لكل كم)، ثم بحثتُ عن أسعار حقيقية على الإنترنت فوجدتُ 21 سعراً منشوراً متوسطها 237 ريالاً ولا تتغير كثيراً مع المسافة، فبنيتُ الحساب عليها (219 + 0.019 لكل كم). النتيجة نحو 207 آلاف ريال للنادي في الثانية، لا 285 ألفاً كما قدّرتُ أولاً. الأسعار المعروضة هي الأدنى، لذا المجال حتى +46٪.")}
+  ${tl("7. تكاليف السفر","حسبتُ تكلفة الطيران لـ30 شخصاً. في البداية استعملتُ معادلة وضعتُها (200 + 0.2 ريال لكل كم)، ثم بحثتُ عن أسعار حقيقية على الإنترنت فوجدتُ 21 سعراً منشوراً متوسطها 237 ريالاً ولا تتغير كثيراً مع المسافة، فبنيتُ الحساب عليها (219 + 0.019 لكل كم). ثم حسبتُ لكل نادٍ ما يدفعه بحسب منافسيه في مجموعته، واعتبرتُ الرحلة فوق 500 كم بالطريق طيارةً (افتراض مني)، فصار متوسط النادي نحو 181 ألف ريال في الأولى و160 في الثانية و88 في الثالثة. الأسعار المعروضة هي الأدنى، لذا المجال حتى +46٪.")}
   ${tl("8. هذا الموقع","جمعت كل ما سبق في أداة واحدة تُحسب فيها الأرقام من البيانات بدل أن تكون جامدة في شرائح.")}`;
 }
 
