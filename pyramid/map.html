@@ -1,0 +1,107 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الخريطة — هرم الدوريات</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/leaflet.css?v=20261216d">
+<link rel="stylesheet" href="style.css?v=20261216d">
+<script src="lib/leaflet.js?v=20261216d"></script>
+</head><body>
+<div id="wrap">
+ <div id="side">
+  <nav class="tabs" id="tabs" aria-label="صفحات الموقع"></nav>
+  <div class="hd"><h1>🗺️ خريطة الأندية والمطارات</h1><p>اضغط على نادٍ لترى منافسيه وتكلفة سفره</p></div>
+  <div class="sec"><h3>الدرجات المعروضة</h3><div id="tierChips"></div>
+   <div class="lab" style="margin-top:6px">تلوين الأندية حسب</div>
+   <select id="colBy"><option value="tier">الدرجة</option><option value="grp">المجموعة الحالية (الثانية والثالثة)</option><option value="prop">توزيع الثالثة المقترح</option></select>
+   <select id="propSel" hidden></select>
+   <div class="lab">إضافات على الخريطة</div>
+   <label><input type="checkbox" id="lyHub" checked> مراكز المناطق</label><br>
+   <label><input type="checkbox" id="lyAir" checked> المطارات</label>
+  </div>
+  <div class="sec"><h3>نادٍ محدد</h3>
+   <select id="clubSel"></select>
+   <div id="clubOut" class="res">اختر نادياً من القائمة أو اضغط عليه في الخريطة.</div>
+   <div id="oppList"></div>
+   <p class="lab">عدد المسافرين وحد الطيران (<span id="cfgTxt"></span>) تعدّلهما من صفحة <a href="costs.html" style="color:#ffd166">تكاليف السفر</a>.</p>
+  </div>
+  <div class="sec"><h3>دليل الألوان</h3><div id="legend"></div>
+   <div class="lg"><i style="background:#fff;border-color:#2ecc71;border-width:4px"></i> منافس بالحافلة (أقل من ساعتين)</div>
+   <div class="lg"><i style="background:#fff;border-color:#e74c3c;border-width:4px"></i> منافس بالطيارة (له سعر)</div>
+   <div class="lg"><i style="background:#fff;border-color:#f39c12;border-width:4px"></i> منافس بالطيارة (بلا سعر منشور)</div>
+   <div class="lg"><i style="background:#ffd166;border-radius:3px"></i> مركز منطقة</div>
+   <div class="lg">✈️ مطار</div>
+  </div>
+ </div>
+ <div id="map"></div>
+</div>
+<script>window.PAGE="map";
+window.onData=function(){ initMap(); };
+</script>
+<script src="app.js?v=20261216d"></script>
+<script>
+const TC={1:"#ffd166",2:"#4fc3f7",3:"#ff8a65",4:"#81c784",5:"#b39ddb"};
+const GC=["#e6194b","#3cb44b","#4363d8","#f58231","#911eb7","#008080","#9a6324","#800000"];
+let MAP,LAYER,HUBS,AIRS,MK=[],sel=null,showTier={1:false,2:true,3:true,4:true,5:false};
+const baseStyle=m=>({color:"#06281c",weight:1.5,radius:(D.clubs[m._idx][0]<=2?7:6)});
+function initMap(){
+  const r=L.canvas({padding:.5});
+  MAP=L.map("map",{renderer:r,zoomControl:true}).fitBounds([[16.3,35],[32.4,55.5]]);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:12,attribution:"© OpenStreetMap"}).addTo(MAP);
+  HUBS=L.layerGroup().addTo(MAP);AIRS=L.layerGroup().addTo(MAP);LAYER=L.layerGroup().addTo(MAP);
+  D.regions.forEach(rg=>{const i=cidx(rg.hubAr);if(i==null)return;L.circleMarker([C.lat[i],C.lon[i]],{radius:6,color:"#06281c",weight:2,fillColor:"#ffd166",fillOpacity:1}).bindTooltip(rg.ar,{permanent:true,direction:"top",className:"glbl",offset:[0,-4]}).addTo(HUBS)});
+  D.air.codes.forEach((c,j)=>{const i=cidx(D.air.city[j]);L.marker([C.lat[i],C.lon[i]],{icon:L.divIcon({className:"",html:'<div style="font-size:17px;text-shadow:0 0 3px #fff,0 0 3px #fff">✈️</div>',iconSize:[20,20],iconAnchor:[10,10]}),keyboard:false}).bindPopup('<b>'+D.air.ar[j]+'</b><br><span dir="ltr">'+c+'</span>').addTo(AIRS)});
+  const tiers=[[1,"روشن"],[2,"الأولى"],[3,"الثانية"],[4,"الثالثة"],[5,"الرابعة"]];
+  $("#tierChips").innerHTML=tiers.map(([t,n])=>`<button class="chip${showTier[t]?" on":""}" data-t="${t}" type="button">${n}</button>`).join("");
+  $$("#tierChips .chip").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.t;showTier[t]=!showTier[t];b.classList.toggle("on",showTier[t]);draw()}));
+  $("#propSel").innerHTML=Object.keys(D.third).map(k=>`<option value="${k}"${k==="E"?" selected":""}>${k} ${THIRD_NAMES[k]||""}</option>`).join("");
+  $("#colBy").addEventListener("change",()=>{$("#propSel").hidden=$("#colBy").value!=="prop";draw()});
+  $("#propSel").addEventListener("change",draw);
+  $("#lyHub").addEventListener("change",e=>e.target.checked?HUBS.addTo(MAP):MAP.removeLayer(HUBS));
+  $("#lyAir").addEventListener("change",e=>e.target.checked?AIRS.addTo(MAP):MAP.removeLayer(AIRS));
+  const list=D.clubs.map((c,i)=>[c,i]).filter(([c])=>c[0]>=2&&c[0]<=4).sort((a,b)=>a[0][0]-b[0][0]||a[0][1].localeCompare(b[0][1],"ar"));
+  $("#clubSel").innerHTML='<option value="-1">— اختر نادياً —</option>'+list.map(([c,i])=>`<option value="${i}">${TIERN[c[0]]}: ${c[1]} (${c[2]})</option>`).join("");
+  $("#clubSel").addEventListener("change",e=>pick(Number(e.target.value)));
+  $("#cfgTxt").textContent=COST.pax+" مسافراً، "+COST.thr+" دقيقة";
+  draw();
+}
+function color(c){
+  const m=$("#colBy").value;
+  if(m==="tier")return TC[c[0]];
+  if(m==="grp"){if(c[0]===3)return c[4]==="المجموعة 1"?GC[2]:GC[0];if(c[0]===2)return GC[1];return "#999"}
+  const g=D.third[$("#propSel").value],gi=g.findIndex(x=>x.includes(c[3]));return gi<0?"#999":GC[gi%GC.length];
+}
+function legend(){
+  const m=$("#colBy").value;let h="";
+  if(m==="tier")h=[[1,"دوري روشن"],[2,"الأولى"],[3,"الثانية"],[4,"الثالثة"],[5,"الرابعة"]].map(([t,n])=>`<div class="lg"><i style="background:${TC[t]}"></i>${n} (${D.clubs.filter(c=>c[0]===t).length})</div>`).join("");
+  else if(m==="grp")h=`<div class="lg"><i style="background:${GC[1]}"></i>الأولى (مجموعة واحدة)</div><div class="lg"><i style="background:${GC[2]}"></i>الثانية، المجموعة 1</div><div class="lg"><i style="background:${GC[0]}"></i>الثانية، المجموعة 2</div><div class="lg"><i style="background:#999"></i>غير ذلك</div>`;
+  else{const g=D.third[$("#propSel").value];h=g.map((x,i)=>`<div class="lg"><i style="background:${GC[i%GC.length]}"></i>مجموعة ${i+1}: ${x.map(rn).join("، ")}</div>`).join("")}
+  $("#legend").innerHTML=h;
+}
+const jit={};
+function pos(c){const i=cidx(c[2]);if(i==null)return null;const k=c[2];jit[k]=(jit[k]||0)+1;const n=jit[k]-1;const a=n*2.4,rr=n?0.025*Math.sqrt(n):0;return[C.lat[i]+rr*Math.sin(a),C.lon[i]+rr*Math.cos(a)]}
+function draw(){
+  LAYER.clearLayers();MK=[];for(const k in jit)delete jit[k];legend();
+  D.clubs.forEach((c,idx)=>{const p=pos(c);if(!p||!showTier[c[0]])return;
+    const m=L.circleMarker(p,{radius:c[0]<=2?7:6,color:"#06281c",weight:1.5,fillColor:color(c),fillOpacity:.95,bubblingMouseEvents:false});
+    m._idx=idx;m.bindTooltip(c[1]+" — "+c[2],{direction:"top"});m.on("click",()=>pick(idx));m.addTo(LAYER);MK.push(m)});
+  if(sel!=null)pick(sel,true);
+}
+function pick(idx,keep){
+  MK.forEach(m=>m.setStyle(baseStyle(m)));
+  if(idx<0){sel=null;$("#clubOut").textContent="اختر نادياً من القائمة أو اضغط عليه في الخريطة.";$("#oppList").innerHTML="";return}
+  sel=idx;const c=D.clubs[idx];$("#clubSel").value=String(idx);
+  const mk=MK.find(m=>m._idx===idx);if(mk){mk.setStyle({color:"#fff",weight:4,radius:10});mk.bringToFront();if(!keep)MAP.panTo(mk.getLatLng())}
+  const ap=apOf(c[2]),apn=ap<0?"غير محدد (لا مسافة طريق متوفرة)":D.air.ar[ap];
+  if(c[0]<2||c[0]>4){$("#clubOut").innerHTML=`<b>${c[1]}</b> (${c[2]}) — ${TIERN[c[0]]}<br>أقرب مطار: ${apn}<br>تكلفة السفر تُحسب للأولى والثانية والثالثة فقط.`;$("#oppList").innerHTML="";return}
+  const ov=overrides(),opps=D.clubs.map((o,i)=>[o,i]).filter(([o,i])=>i!==idx&&o[0]===c[0]&&o[4]===c[4]);
+  let sum=0,np=0,fl=0,bus=0;const rows=[];
+  opps.forEach(([o,i])=>{const f=townFare([c[2],c[3]],[o[2],o[3]],1,ov);let st,col;
+    if(f===null){st="طيارة (بلا سعر منشور)";col="#f39c12";fl++;np++}else if(f>0){st="طيارة · "+fmt(f)+" ريال ذهاباً";col="#e74c3c";fl++;sum+=f*COST.pax*2}else{st="حافلة";col="#2ecc71";bus++}
+    rows.push({o,i,st,col});
+    const m=MK.find(x=>x._idx===i);if(m)m.setStyle({color:col,weight:4,radius:9})});
+  $("#clubOut").innerHTML=`<b>${c[1]}</b> (${c[2]}) — ${TIERN[c[0]]}${c[4]?" · "+c[4]:""}<br>أقرب مطار: ${apn}<br>منافسون: ${opps.length} · بالطيارة: ${fl} (منها بلا سعر: ${np}) · بالحافلة: ${bus}<br>التكلفة المحسوبة: <b>${fmt(sum/1000)} ألف ريال</b>${np?" + سفر بلا سعر منشور (غير محسوب)":""}`;
+  $("#oppList").innerHTML=rows.map(x=>`<div class="res" style="border-right:5px solid ${x.col};cursor:pointer" data-i="${x.i}">${x.o[1]} <small style="color:#9fdcbd">${x.o[2]}</small><br>${x.st}</div>`).join("");
+  $$("#oppList [data-i]").forEach(d=>d.addEventListener("click",()=>{const m=MK.find(x=>x._idx===Number(d.dataset.i));if(m)MAP.panTo(m.getLatLng())}));
+}
+</script>
+</body></html>
