@@ -384,7 +384,7 @@ function pDistance(){
 const PANELS={summary:pSummary,structure:pStructure,third:pThird,second:pSecond,costs:pCosts,clubcost:pClubCost,regions:pRegions,clubs:pClubs,distance:pDistance};
 const PAGE=window.PAGE||"index";
 function renderAll(){ if(!D||!PANELS[PAGE])return; PANELS[PAGE](); }
-const VER="20261216g";
+const VER="20261216h";
 const nav=document.getElementById("tabs");
 if(nav)nav.innerHTML=PAGES.map(([k,l])=>`<a href="${k==="index"?"./":k+".html"}"${k===PAGE?' aria-current="page"':""}>${l}</a>`).join("");
 Promise.all([fetch("data.json?v="+VER,{cache:"no-cache"}).then(r=>r.json()),fetch("cities.json?v="+VER,{cache:"no-cache"}).then(r=>r.json())]).then(([d,c])=>{D=d;C=c;buildLimits();renderAll();if(window.onData)window.onData()}).catch(e=>{document.querySelector("main").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>'});
