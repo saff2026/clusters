@@ -281,11 +281,11 @@ function pClubCost(){
   ["#cPax","#cThr"].forEach(x=>$(x).addEventListener("change",upd));
   const drawPc=()=>{const T=$("#pcT").value,S=$("#pcS").value,all=perClub();
     let r=all.filter(x=>T==="0"||String(x.t)===T);
-    const keys=[x=>x.t,x=>x.g,x=>x.club,x=>x.town,x=>x.ap,x=>x.fl,x=>x.np,x=>x.bus,x=>x.cost];
+    const keys=[x=>x.t,x=>x.g,x=>x.club,x=>x.town,x=>x.ap,x=>x.fl,x=>x.bus,x=>x.cost];
     if(pcSort.col!=null){const f=keys[pcSort.col],d=pcSort.dir;r.sort((a,b)=>{const u=f(a),v=f(b);const c=typeof u==="number"?u-v:String(u).localeCompare(String(v),"ar");return (c||a.t-b.t||b.cost-a.cost)*d})}
     else r.sort((a,b)=>S==="t"?(a.t-b.t||b.cost-a.cost):S==="d"?b.cost-a.cost:S==="a"?a.cost-b.cost:a.club.localeCompare(b.club,"ar"));
-    $("#pcOut").innerHTML=tbl("t-pc",["الدرجة","المجموعة","النادي","المدينة","أقرب مطار","رحلات بالطيارة","منها بلا سعر منشور","رحلات بالحافلة (أقل من ساعتين)","التكلفة (ألف ريال)"],r.map(x=>[x.tn,x.g,x.club,x.town,x.ap,x.fl,x.np,x.bus?`${x.bus}: ${x.bl.join("، ")}`:"0",fmt(x.cost/1000)+(x.np?" +؟":"")]))+`<p class="note">الرحلات بالحافلة هي مباريات الخروج التي تستغرق أقل من ساعتين بالسيارة أو بين بلدتين على مطار واحد، مع أسماء الأندية المنافسة. اضغط على عنوان أي عمود لترتيب الجدول به، واضغط مرة ثانية لعكس الترتيب. متوسط الفئة المعروضة: ${r.length?fmt(r.reduce((s,x)=>s+x.cost,0)/r.length/1000):0} ألف ريال للنادي.</p>`;
-    $("#t-pc").querySelectorAll("thead th").forEach((th,i)=>{th.style.cursor="pointer";th.title="اضغط للترتيب";if(pcSort.col===i)th.textContent+=pcSort.dir>0?" ▲":" ▼";th.addEventListener("click",()=>{pcSort=pcSort.col===i?{col:i,dir:-pcSort.dir}:{col:i,dir:(i===8||i===5||i===6)?-1:1};drawPc()})})};
+    $("#pcOut").innerHTML=tbl("t-pc",["الدرجة","المجموعة","النادي","المدينة","أقرب مطار","رحلات بالطيارة","رحلات بالحافلة (أقل من ساعتين)","التكلفة (ألف ريال)"],r.map(x=>[x.tn,x.g,x.club,x.town,x.ap,x.fl,x.bus?`${x.bus}: ${x.bl.join("، ")}`:"0",fmt(x.cost/1000)]))+`<p class="note">الرحلات بالحافلة هي مباريات الخروج التي تستغرق أقل من ساعتين بالسيارة أو بين بلدتين على مطار واحد، مع أسماء الأندية المنافسة. اضغط على عنوان أي عمود لترتيب الجدول به، واضغط مرة ثانية لعكس الترتيب. متوسط الفئة المعروضة: ${r.length?fmt(r.reduce((s,x)=>s+x.cost,0)/r.length/1000):0} ألف ريال للنادي.</p>`;
+    $("#t-pc").querySelectorAll("thead th").forEach((th,i)=>{th.style.cursor="pointer";th.title="اضغط للترتيب";if(pcSort.col===i)th.textContent+=pcSort.dir>0?" ▲":" ▼";th.addEventListener("click",()=>{pcSort=pcSort.col===i?{col:i,dir:-pcSort.dir}:{col:i,dir:(i===7||i===5)?-1:1};drawPc()})})};
   $("#pcT").addEventListener("change",drawPc);$("#pcS").addEventListener("change",()=>{pcSort={col:null,dir:1};drawPc()});drawPc();
   bindOver(pClubCost);
 }
@@ -384,7 +384,7 @@ function pDistance(){
 const PANELS={summary:pSummary,structure:pStructure,third:pThird,second:pSecond,costs:pCosts,clubcost:pClubCost,regions:pRegions,clubs:pClubs,distance:pDistance};
 const PAGE=window.PAGE||"index";
 function renderAll(){ if(!D||!PANELS[PAGE])return; PANELS[PAGE](); }
-const VER="20261216i";
+const VER="20261216j";
 const nav=document.getElementById("tabs");
 if(nav)nav.innerHTML=PAGES.map(([k,l])=>`<a href="${k==="index"?"./":k+".html"}"${k===PAGE?' aria-current="page"':""}>${l}</a>`).join("");
 Promise.all([fetch("data.json?v="+VER,{cache:"no-cache"}).then(r=>r.json()),fetch("cities.json?v="+VER,{cache:"no-cache"}).then(r=>r.json())]).then(([d,c])=>{D=d;C=c;buildLimits();renderAll();if(window.onData)window.onData()}).catch(e=>{document.querySelector("main").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>'});
