@@ -376,7 +376,7 @@ function pDistance(){
   const up=()=>{const a=Number($("#dA").value),b=Number($("#dB").value);
     const osm=(C.src[a]||C.src[b]),k=C.km[a][b],m=C.min[a][b],pp=0;
     const pa=apOf(C.n[a]),pb=apOf(C.n[b]),fare=apFare(pa,pb),fsrc=D.air.src[pa][pb];
-    $("#dOut").innerHTML=a===b?"<p>اختر مدينتين مختلفتين.</p>":`<div class="grid g3"><div class="tile"><b>${k==null?"غير متوفرة":fmt(k)+" كم"}</b><span>مسافة السيارة${osm?" (من OpenStreetMap، ليست قوقل مابس)":" (قوقل مابس)"}</span></div><div class="tile"><b>${m==null?"—":`${Math.floor(m/60)} س ${m%60} د`}</b><span>زمن السيارة</span></div><div class="tile"><b>${pa===pb?"—":(fare==null?"لا سعر منشور":fmt(fare)+" ريال")}</b><span>${pa===pb?"نفس المطار ("+D.air.ar[pa]+")":"تذكرة ذهاباً من "+D.air.ar[pa]+" إلى "+D.air.ar[pb]+" ("+({k:"متوسط 12 شهراً من كاياك",h:"عبر مطار مركزي: مجموع رحلتين",w:"من موقع كيوي: السعر النموذجي للاتجاه الواحد",d:"رحلة مباشرة من كاياك أو سكاي سكانر (يناير 2027)",q:"أسعار رحلة بتوقف واحد من كاياك (يناير 2027)",s:"أرخص سعر مباشر رُصد (سكاي سكانر وما شابهه) بتاريخ محدد",e:"لا يوجد سعر منشور لهذا المسار في كاياك ولا كيوي"})[fsrc]+")"}</span></div></div>`};
+    $("#dOut").innerHTML=a===b?"<p>اختر مدينتين مختلفتين.</p>":`<div class="grid g3"><div class="tile"><b>${k==null?"غير متوفرة":fmt(k)+" كم"}</b><span>مسافة السيارة${osm?" (من OpenStreetMap، ليست قوقل مابس)":" (قوقل مابس)"}</span></div><div class="tile"><b>${m==null?"—":`${Math.floor(m/60)} س ${m%60} د`}</b><span>زمن السيارة</span></div><div class="tile"><b>${pa===pb?"—":(fare==null?"لا سعر منشور":fmt(fare)+" ريال")}</b><span>${pa===pb?"نفس المطار ("+D.air.ar[pa]+")":"تذكرة ذهاباً من "+D.air.ar[pa]+" إلى "+D.air.ar[pb]+" ("+({k:"متوسط 12 شهراً من كاياك",h:"عبر مطار مركزي: مجموع رحلتين",w:"من موقع كيوي: السعر النموذجي للاتجاه الواحد",d:"رحلة مباشرة من كاياك أو سكاي سكانر (يناير 2027)",q:"أسعار رحلة بتوقف واحد من كاياك (يناير 2027)",p:"سلسلة رحلات منشورة بتوقفين أو أكثر (مجموع أرخص سلسلة، تذاكر منفصلة)",s:"أرخص سعر مباشر رُصد (سكاي سكانر وما شابهه) بتاريخ محدد",e:"لا يوجد سعر منشور لهذا المسار في كاياك ولا كيوي"})[fsrc]+")"}</span></div></div>`};
   $("#dA").addEventListener("change",up);$("#dB").addEventListener("change",up);up();
 }
 
@@ -384,7 +384,7 @@ function pDistance(){
 const PANELS={summary:pSummary,structure:pStructure,third:pThird,second:pSecond,costs:pCosts,clubcost:pClubCost,regions:pRegions,clubs:pClubs,distance:pDistance};
 const PAGE=window.PAGE||"index";
 function renderAll(){ if(!D||!PANELS[PAGE])return; PANELS[PAGE](); }
-const VER="20261216h";
+const VER="20261216i";
 const nav=document.getElementById("tabs");
 if(nav)nav.innerHTML=PAGES.map(([k,l])=>`<a href="${k==="index"?"./":k+".html"}"${k===PAGE?' aria-current="page"':""}>${l}</a>`).join("");
 Promise.all([fetch("data.json?v="+VER,{cache:"no-cache"}).then(r=>r.json()),fetch("cities.json?v="+VER,{cache:"no-cache"}).then(r=>r.json())]).then(([d,c])=>{D=d;C=c;buildLimits();renderAll();if(window.onData)window.onData()}).catch(e=>{document.querySelector("main").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>'});
