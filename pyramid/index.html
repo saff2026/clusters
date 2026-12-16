@@ -391,7 +391,7 @@ function perClub(){
   [2,3,4].forEach(t=>{const g={};D.clubs.filter(c=>c[0]===t).forEach(c=>(g[c[4]||"-"]=g[c[4]||"-"]||[]).push(c));
     Object.keys(g).sort().forEach(k=>g[k].forEach(c=>{let fl=0,bus=0,sum=0;
       g[k].forEach(o=>{if(o===c)return;const f=townFare([c[2],c[3]],[o[2],o[3]],1,ov);if(f>0){fl++;sum+=f*COST.pax*2}else bus++});
-      rows.push({t,tn:D3[t],g:k==="-"?"—":k.replace("المجموعة ","م"),club:c[1],town:c[2],ap:D.air.codes[apOf(c[2])],fl,bus,cost:sum})}))});
+      rows.push({t,tn:D3[t],g:k==="-"?"—":k.replace("المجموعة ","م"),club:c[1],town:c[2],ap:D.air.ar[apOf(c[2])],fl,bus,cost:sum})}))});
   return rows;
 }
 function costGroupT(cl,F){ // cl: array of [city,regionIdx] (today's real clubs, by town)
@@ -519,7 +519,7 @@ function pDistance(){
   const up=()=>{const a=Number($("#dA").value),b=Number($("#dB").value);
     const osm=(C.src[a]||C.src[b]),k=C.km[a][b],m=C.min[a][b],st=hav(C.lat[a],C.lon[a],C.lat[b],C.lon[b]);
     const pa=apOf(C.n[a]),pb=apOf(C.n[b]),fare=D.air.fare[pa][pb],fsrc=D.air.src[pa][pb];
-    $("#dOut").innerHTML=a===b?"<p>اختر مدينتين مختلفتين.</p>":`<div class="grid g4"><div class="tile"><b>${k==null?"غير متوفرة":fmt(k)+" كم"}</b><span>مسافة السيارة${osm?" (من OpenStreetMap، ليست قوقل مابس)":" (قوقل مابس)"}</span></div><div class="tile"><b>${m==null?"—":`${Math.floor(m/60)} س ${m%60} د`}</b><span>زمن السيارة</span></div><div class="tile"><b>${fmt(st)} كم</b><span>خط مستقيم${k?` (الطريق أطول بـ${fmt((k/st-1)*100)}٪)`:""}</span></div><div class="tile"><b>${pa===pb?"—":fmt(fare)+" ريال"}</b><span>${pa===pb?"نفس المطار ("+D.air.codes[pa]+")":"تذكرة ذهاباً "+D.air.codes[pa]+"←"+D.air.codes[pb]+" ("+({k:"متوسط 12 شهراً من كاياك",h:"عبر مطار مركزي: مجموع رحلتين",e:"تقدير بالمسافة"})[fsrc]+")"}</span></div></div>`};
+    $("#dOut").innerHTML=a===b?"<p>اختر مدينتين مختلفتين.</p>":`<div class="grid g4"><div class="tile"><b>${k==null?"غير متوفرة":fmt(k)+" كم"}</b><span>مسافة السيارة${osm?" (من OpenStreetMap، ليست قوقل مابس)":" (قوقل مابس)"}</span></div><div class="tile"><b>${m==null?"—":`${Math.floor(m/60)} س ${m%60} د`}</b><span>زمن السيارة</span></div><div class="tile"><b>${fmt(st)} كم</b><span>خط مستقيم${k?` (الطريق أطول بـ${fmt((k/st-1)*100)}٪)`:""}</span></div><div class="tile"><b>${pa===pb?"—":fmt(fare)+" ريال"}</b><span>${pa===pb?"نفس المطار ("+D.air.ar[pa]+")":"تذكرة ذهاباً من "+D.air.ar[pa]+" إلى "+D.air.ar[pb]+" ("+({k:"متوسط 12 شهراً من كاياك",h:"عبر مطار مركزي: مجموع رحلتين",e:"تقدير بالمسافة"})[fsrc]+")"}</span></div></div>`};
   $("#dA").addEventListener("change",up);$("#dB").addEventListener("change",up);up();
 }
 
