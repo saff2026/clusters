@@ -444,7 +444,7 @@ function pCosts(){
   <p class="note">لا يشمل: الفنادق والتنقل المحلي والإعاشة، ولا اتفاقيات الأسعار الجماعية. ${copyBtn("t-cost")}</p>
   <h3>كم يدفع كل نادٍ اليوم (الأولى والثانية والثالثة)</h3>
   <p class="note">لكل نادٍ: مباريات الخروج عند كل منافس في مجموعته الفعلية؛ ما زاد عن حد الطيران يُحسب 30 شخصاً × 2 × سعر التذكرة. ${copyBtn("t-pc")}</p>
-  <div class="row"><label>الدرجة <select id="pcT"><option value="0">الكل</option><option value="2">الأولى</option><option value="3">الثانية</option><option value="4">الثالثة</option></select></label><label>ترتيب <select id="pcS"><option value="d">الأعلى تكلفة</option><option value="a">الأقل تكلفة</option><option value="n">الاسم</option></select></label></div>
+  <div class="row"><label>الدرجة <select id="pcT"><option value="0">الكل</option><option value="2">الأولى</option><option value="3">الثانية</option><option value="4">الثالثة</option></select></label><label>ترتيب <select id="pcS"><option value="t">حسب الدرجة (الأعلى تكلفة أولاً)</option><option value="d">الأعلى تكلفة</option><option value="a">الأقل تكلفة</option><option value="n">الاسم</option></select></label></div>
   <div id="pcOut"></div>
   <details><summary>أسعار التذاكر الحقيقية (اختياري)</summary>
     <p class="note">اكتب سطراً لكل مسار: المنطقة الأولى، المنطقة الثانية، السعر ذهاباً بالريال، مفصولة بفاصلة. الأسماء بالعربية أو الإنجليزية كما في جدول المناطق، مثال: <span class="ltr">Riyadh,Makkah,420</span></p>
@@ -455,9 +455,11 @@ function pCosts(){
   ["#cPax","#cLo","#cHi","#cThr"].forEach(s=>$(s).addEventListener("change",upd));
   $("#cG").addEventListener("change",e=>{costs.grp=e.target.value;costs.split="0,1,4";pCosts()});
   $("#cS").addEventListener("change",e=>{costs.split=e.target.value;pCosts()});
-  const drawPc=()=>{const T=$("#pcT").value,S=$("#pcS").value;let r=perClub().filter(x=>T==="0"||String(x.t)===T);
-    r.sort((a,b)=>S==="d"?b.cost-a.cost:S==="a"?a.cost-b.cost:a.club.localeCompare(b.club,"ar"));
-    $("#pcOut").innerHTML=tbl("t-pc",["الدرجة","المجموعة","النادي","البلدة","أقرب مطار","رحلات بالطيارة","رحلات بالحافلة","التكلفة (ألف ريال)"],r.map(x=>[x.tn,x.g,x.club,x.town,x.ap,x.fl,x.bus,fmt(x.cost/1000)]))+`<p class="note">متوسط الفئة المعروضة: ${r.length?fmt(r.reduce((s,x)=>s+x.cost,0)/r.length/1000):0} ألف ريال للنادي.</p>`};
+  const drawPc=()=>{const T=$("#pcT").value,S=$("#pcS").value,all=perClub();
+    const rk=new Map(),cnt={};[2,3,4].forEach(d=>{const l=all.filter(x=>x.t===d).sort((a,b)=>b.cost-a.cost);cnt[d]=l.length;l.forEach((x,i)=>rk.set(x,i+1))});
+    let r=all.filter(x=>T==="0"||String(x.t)===T);
+    r.sort((a,b)=>S==="t"?(a.t-b.t||b.cost-a.cost):S==="d"?b.cost-a.cost:S==="a"?a.cost-b.cost:a.club.localeCompare(b.club,"ar"));
+    $("#pcOut").innerHTML=tbl("t-pc",["الدرجة","الترتيب في الدرجة","المجموعة","النادي","البلدة","أقرب مطار","رحلات بالطيارة","رحلات بالحافلة","التكلفة (ألف ريال)"],r.map(x=>[x.tn,`${rk.get(x)} من ${cnt[x.t]}`,x.g,x.club,x.town,x.ap,x.fl,x.bus,fmt(x.cost/1000)]))+`<p class="note">الترتيب 1 = الأعلى تكلفة في درجته. متوسط الفئة المعروضة: ${r.length?fmt(r.reduce((s,x)=>s+x.cost,0)/r.length/1000):0} ألف ريال للنادي.</p>`};
   $("#pcT").addEventListener("change",drawPc);$("#pcS").addEventListener("change",drawPc);drawPc();
   $("#cApply").addEventListener("click",()=>{COST.over=$("#cOver").value;pCosts()});
 }
