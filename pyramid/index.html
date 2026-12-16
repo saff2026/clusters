@@ -567,7 +567,8 @@ function route(){
 }
 $("#tabs").innerHTML=TABS.map(([k,l])=>`<a href="#${k}" data-t="${k}">${l}</a>`).join("");
 window.addEventListener("hashchange",route);
-Promise.all([fetch("data.json").then(r=>r.json()),fetch("cities.json").then(r=>r.json())]).then(([d,c])=>{D=d;C=c;setMode("road");route()}).catch(e=>{document.querySelector("main").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>'});
+const VER="20261216c";
+Promise.all([fetch("data.json?v="+VER,{cache:"no-cache"}).then(r=>r.json()),fetch("cities.json?v="+VER,{cache:"no-cache"}).then(r=>r.json())]).then(([d,c])=>{D=d;C=c;if(D.air&&!D.air.ar)D.air.ar=D.air.codes;setMode("road");route()}).catch(e=>{document.querySelector("main").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>'});
 </script>
 </body>
 </html>
