@@ -31,6 +31,7 @@
     <button class="chip" id="govKGo" type="button">وزّع على هذا العدد</button>
     <button class="chip" id="govUndo" type="button">↩️ تراجع</button>
    </div>
+   <div class="row" style="margin:6px 0"><button class="chip" id="govReg" type="button">📍 وزّع حسب المناطق الإدارية (13 منطقة)</button></div>
    <label><input type="checkbox" id="govHideClubs" checked> إخفاء الأندية أثناء عرض المحافظات</label><br>
    <label><input type="checkbox" id="govLines" checked> خطوط المجموعات (بلون الزمن)</label><br>
    <label><input type="checkbox" id="govLbl" checked> أسماء المجموعات</label><br>
@@ -137,7 +138,7 @@ function gLineCol(min){return min>120?"#d73027":min>=60?"#f5b301":"#1a9850"}
 function gSay(h){$("#govStat").innerHTML=h}
 
 /* --- الحالة --- */
-function gNewState(T){return{T,cl:{},pt:GV.n.map(()=>null),ex:new Set(),hid:new Set(),nc:0}}
+function gNewState(T){return{mode:"",T,cl:{},pt:GV.n.map(()=>null),ex:new Set(),hid:new Set(),nc:0}}
 function gUnique(nm,except){if(!GS.cl[nm]||nm===except)return nm;let k=2;while(GS.cl[nm+" "+k]&&nm+" "+k!==except)k++;return nm+" "+k}
 function gAddGroup(cities,name,manual){const id=gUnique(name||govName(cities));
   GS.cl[id]={color:GPAL[GS.nc++%GPAL.length],manual:!!manual,cities:[...cities]};cities.forEach(c=>GS.pt[c]=id);return id}
@@ -147,16 +148,16 @@ function gRenameKey(old,nn){const e=Object.keys(GS.cl).map(k=>k===old?[nn,GS.cl[
   GS.cl={};e.forEach(([k,v])=>GS.cl[k]=v);GS.cl[nn].cities.forEach(c=>GS.pt[c]=nn);
   if(GS.hid.has(old)){GS.hid.delete(old);GS.hid.add(nn)}}
 function gAuto(id){const c=GS.cl[id];if(!c||c.manual)return id;const nn=gUnique(govName(c.cities),id);if(nn!==id)gRenameKey(id,nn);return nn}
-function gSer(){const o={T:GS.T,on:GON,nc:GS.nc,ex:[...GS.ex].map(i=>GV.n[i]),hid:[...GS.hid],cl:{}};
+function gSer(){const o={mode:GS.mode,T:GS.T,on:GON,nc:GS.nc,ex:[...GS.ex].map(i=>GV.n[i]),hid:[...GS.hid],cl:{}};
   Object.keys(GS.cl).forEach(k=>{const c=GS.cl[k];o.cl[k]={color:c.color,manual:c.manual,cities:c.cities.map(i=>GV.n[i])}});return o}
-function gDes(o){const idx={};GV.n.forEach((n,i)=>idx[n]=i);GS=gNewState(o.T);GS.nc=o.nc||0;
+function gDes(o){const idx={};GV.n.forEach((n,i)=>idx[n]=i);GS=gNewState(o.T);GS.mode=o.mode||"";GS.nc=o.nc||0;
   Object.keys(o.cl).forEach(k=>{const cs=o.cl[k].cities.map(n=>idx[n]).filter(x=>x!=null);if(!cs.length)return;
     GS.cl[k]={color:o.cl[k].color,manual:!!o.cl[k].manual,cities:cs};cs.forEach(c=>GS.pt[c]=k)});
   GS.ex=new Set((o.ex||[]).map(n=>idx[n]).filter(x=>x!=null));GS.hid=new Set((o.hid||[]).filter(k=>GS.cl[k]))}
 function gSave(){try{localStorage.setItem(GKEY,JSON.stringify(gSer()))}catch(e){}}
 function gSnap(){GUNDO.push(JSON.stringify(gSer()));if(GUNDO.length>40)GUNDO.shift()}
 function gUndo(){if(!GUNDO.length){gSay("لا توجد خطوة للتراجع عنها.");return}
-  gDes(JSON.parse(GUNDO.pop()));$("#govMin").value=GS.T;gSave();gRender();gSay("↩️ تراجعت عن آخر تعديل.")}
+  gDes(JSON.parse(GUNDO.pop()));if(GS.T)$("#govMin").value=GS.T;gSave();gRender();gSay("↩️ تراجعت عن آخر تعديل.")}
 
 /* --- التعديلات --- */
 function gMove(city,tgt){
@@ -197,7 +198,7 @@ function gOptK(K){
     for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++){const d=govD(g[a],g[b]).min;if(d>pm){pm=d;pa=g[a];pb=g[b]}}
     const A=[],B=[];g.forEach(c=>{(govD(c,pa).min<=govD(c,pb).min?A:B).push(c)});
     groups.splice(bi,1,A,B)}
-  GS.T=cs[lo];
+  GS.T=cs[lo];GS.mode="";
   gSetGroups(groups);gSave();gRender();
   gSay("🎯 وزّعت المحافظات على <b>"+groups.length+"</b> مجموعة (أقصى زمن داخل أي مجموعة "+govFmt(Math.max(...groups.map(gDiam)))+"). الأسماء والتعديلات اليدوية السابقة أُعيد ضبطها، والمستبعدة بقيت مستبعدة.")}
 
@@ -300,7 +301,7 @@ function gStat(){
   ids.forEach(id=>{const c=GS.cl[id],mm=govMax(c.cities);ng+=c.cities.length;if(mm.mx>worst)worst=mm.mx;est+=mm.est;if(c.cities.length===1)single++;if(c.cities.length>big)big=c.cities.length});
   const groups=ids.map(id=>GS.cl[id].cities.map(i=>GV.n[i]));
   window.__gov={T:GS.T,groups,worst,single,est,excluded:[...GS.ex].map(i=>GV.n[i]),names:ids};
-  gSay("✓ <b>"+ids.length+"</b> مجموعة تضم "+ng+" من "+GV.n.length+" محافظة (حد "+GS.T+" دقيقة). أقصى زمن فعلي داخل مجموعة: "+govFmt(worst)+". محافظات وحدها: "+single+". أكبر مجموعة: "+big+"."+(GS.ex.size?" مستبعدة: "+GS.ex.size+".":"")+(est?"<br><small>داخل المجموعات "+est+" مسافة تقديرية (خط مستقيم × 1.3) لأن قوقل لم يعطِ زمنها.</small>":""))}
+  gSay("✓ <b>"+ids.length+"</b> مجموعة تضم "+ng+" من "+GV.n.length+" محافظة "+(GS.mode==="region"?"حسب المناطق الإدارية":"(حد "+GS.T+" دقيقة)")+". أقصى زمن فعلي داخل مجموعة: "+govFmt(worst)+". محافظات وحدها: "+single+". أكبر مجموعة: "+big+"."+(GS.ex.size?" مستبعدة: "+GS.ex.size+".":"")+(est?"<br><small>داخل المجموعات "+est+" مسافة تقديرية (خط مستقيم × 1.3) لأن قوقل لم يعطِ زمنها.</small>":""))}
 function gRender(keepMsg){
   if(!GS)return;
   gRenderMarkers();gRenderLines();gRenderLabels();gRenderList();gRefreshSel();
@@ -323,8 +324,16 @@ async function govRun(){
   }catch(e){gSay("⚠ خطأ: "+e.message)}}
 async function govRestore(){
   try{const raw=localStorage.getItem(GKEY);if(!raw)return;const o=JSON.parse(raw);if(!o||!o.on||!o.cl)return;
-    await govLoad();gDes(o);$("#govMin").value=o.T;gBuildMarkers();gShow();gRender();
+    await govLoad();gDes(o);if(o.T)$("#govMin").value=o.T;gBuildMarkers();gShow();gRender();
     gSay("✓ استرجعت تجميعك المحفوظ. "+$("#govStat").innerHTML)}catch(e){}}
+async function govRegion(){
+  try{gSay("جارٍ الحساب…");await govLoad();
+    if(GS)gSnap();const oldEx=GS?GS.ex:new Set();
+    GS=gNewState(0);GS.mode="region";GS.T=null;GS.ex=oldEx;gBuildMarkers();
+    const by={};GV.n.forEach((n,i)=>{if(GS.ex.has(i))return;(by[GV.reg[i]]=by[GV.reg[i]]||[]).push(i)});
+    Object.keys(by).forEach(r=>gAddGroup(by[r],r.replace(/^(منطقة|المنطقة) /,""),true));
+    gShow();gSave();gRender();
+  }catch(e){gSay("⚠ خطأ: "+e.message)}}
 async function gMoveBtn(){if(!GS){gSay("اضغط «احسب التجميع» أولاً.");return}
   const c=$("#govCity").value;if(c===""){gSay("اختر محافظة أولاً.");return}const i=Number(c),t=$("#govTgt").value;
   if(t==="__exclude__"){gExclude(i);return}
@@ -344,7 +353,7 @@ function gWire(){
   $("#govMin").addEventListener("keydown",e=>{if(e.key==="Enter")govRun()});
   $("#govKGo").addEventListener("click",async()=>{await govLoad();if(!GS){GS=gNewState(gParseT()||90);gBuildMarkers();gSetGroups(govGroups(GS.T));gShow()}
     const K=parseInt($("#govK").value);if(!K){gSay("⚠ اكتب عدد المجموعات المطلوب.");return}gOptK(K)});
-  $("#govUndo").addEventListener("click",gUndo);
+  $("#govUndo").addEventListener("click",gUndo);$("#govReg").addEventListener("click",govRegion);
   $("#govMove").addEventListener("click",gMoveBtn);
   $("#govCity").addEventListener("change",()=>{const c=$("#govCity").value;if(c!==""&&GS&&GS.pt[c])$("#govTgt").value=GS.pt[c]});
   ["govLines","govLbl","govNames","govHideNone"].forEach(k=>$("#"+k).addEventListener("change",()=>{if(GS&&GON)gRender(false)}));
