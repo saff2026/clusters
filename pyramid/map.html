@@ -19,14 +19,32 @@
    <label><input type="checkbox" id="lyAir" checked> المطارات</label>
   </div>
   <div class="sec" id="govSec"><h3>🧭 تجميع المحافظات بالمسافة</h3>
-   <p class="lab">نجمع كل محافظات المملكة في مجموعات، بحيث لا يزيد زمن القيادة بين أي محافظتين في المجموعة الواحدة عن الحد الذي تكتبه. الزمن من قوقل مابس، وهو نفس ما استعملناه في البراعم والواعدين.</p>
+   <p class="lab">نجمع كل محافظات المملكة في مجموعات، بحيث لا يزيد زمن القيادة بين أي محافظتين في المجموعة الواحدة عن الحد الذي تكتبه. الزمن من قوقل مابس، وهو نفس ما استعملناه في البراعم والواعدين. بعد الحساب تقدر تعدّل: اضغط أي نقطة على الخريطة، أو اسحب من نقطة إلى نقطة ثانية لضمّهما.</p>
    <div class="row" style="display:flex;gap:6px;align-items:center;margin:6px 0">
     <input type="text" id="govMin" value="90" inputmode="numeric" style="flex:0 0 72px;text-align:center" aria-label="أقصى زمن قيادة بالدقائق">
     <span class="lab" style="margin:0">دقيقة</span>
     <button class="chip on" id="govGo" type="button">احسب التجميع</button>
     <button class="chip" id="govOff" type="button">إخفاء</button>
    </div>
-   <label><input type="checkbox" id="govHideClubs" checked> إخفاء الأندية أثناء عرض المحافظات</label>
+   <div class="row" style="display:flex;gap:6px;align-items:center;margin:6px 0">
+    <input type="text" id="govK" value="" inputmode="numeric" placeholder="العدد" style="flex:0 0 72px;text-align:center" aria-label="عدد المجموعات المطلوب">
+    <button class="chip" id="govKGo" type="button">وزّع على هذا العدد</button>
+    <button class="chip" id="govUndo" type="button">↩️ تراجع</button>
+   </div>
+   <label><input type="checkbox" id="govHideClubs" checked> إخفاء الأندية أثناء عرض المحافظات</label><br>
+   <label><input type="checkbox" id="govLines" checked> خطوط المجموعات (بلون الزمن)</label><br>
+   <label><input type="checkbox" id="govLbl" checked> أسماء المجموعات</label><br>
+   <label><input type="checkbox" id="govNames"> أسماء المحافظات</label><br>
+   <label><input type="checkbox" id="govHideNone"> إخفاء النقاط خارج المجموعات</label>
+   <div class="lab" style="margin-top:8px">نقل محافظة يدوياً</div>
+   <select id="govCity"><option value="">— اختر محافظة —</option></select>
+   <select id="govTgt"></select>
+   <button class="chip on" id="govMove" type="button" style="margin-top:4px">انقل</button>
+   <div class="lab" style="margin-top:8px">قياس المسافة بين محافظتين</div>
+   <select id="govA"><option value="">— المحافظة الأولى —</option></select>
+   <select id="govB"><option value="">— المحافظة الثانية —</option></select>
+   <button class="chip" id="govGm" type="button" style="margin-top:4px">افتح في قوقل مابس</button>
+   <div id="govDres" class="res" style="margin-top:4px">اختر محافظتين لعرض المسافة.</div>
    <div id="govStat" class="res" style="margin-top:6px">اكتب الزمن واضغط «احسب التجميع».</div>
    <div id="govList"></div>
   </div>
@@ -74,14 +92,14 @@ function initMap(){
   $("#clubSel").innerHTML='<option value="-1">— اختر نادياً —</option>'+list.map(([c,i])=>`<option value="${i}">${TIERN[c[0]]}: ${c[1]} (${c[2]})</option>`).join("");
   $("#clubSel").addEventListener("change",e=>pick(Number(e.target.value)));
   $("#cfgTxt").textContent=COST.pax+" مسافراً، "+COST.thr+" دقيقة";
-  $("#govGo").addEventListener("click",govRun);$("#govOff").addEventListener("click",govOff);
-  $("#govMin").addEventListener("keydown",e=>{if(e.key==="Enter")govRun()});
   draw();
+  gWire();
 }
 
-/* ===== تجميع المحافظات بالمسافة (نفس خوارزمية البراعم والواعدين) ===== */
+/* ===== تجميع المحافظات بالمسافة (نفس خوارزمية ومزايا البراعم والواعدين) ===== */
 const GPAL=['#e6194B','#3cb44b','#4363d8','#f58231','#911eb4','#16b2c4','#f032e6','#bf40bf','#9A6324','#800000','#808000','#000075','#2e8b57','#c71585','#1e90ff','#b8860b','#008080','#8b008b','#556b2f','#ff4500','#4682b4','#a0522d','#6a5acd','#d2691e','#008b45','#cd5c5c','#e07b00','#469990'];
-let GV=null,GLAYER=null,GGROUPS=[];
+const GKEY="pyr_gov_v1";
+let GV=null,GLAYER=null,GLINES=null,GLABELS=null,GM=[],GS=null,GON=false,GUNDO=[],GCON=null,GRUB=null,GHI=[];
 async function govLoad(){
   if(GV)return GV;
   const r=await fetch("govs.json?v=20261217a");if(!r.ok)throw new Error("تعذّر تحميل ملف المحافظات");
@@ -96,8 +114,9 @@ function govD(i,j){
   return{km:Math.round(road),min:road/v*60,est:true};
 }
 function govFmt(min){let h=Math.floor(min/60),m=Math.round(min%60);if(m===60){h++;m=0}return h?h+"س "+m+"د":m+"د"}
-function govGroups(T){
-  const order=GV.n.map((_,i)=>i).sort((a,b)=>GV.lat[a]-GV.lat[b]||GV.lon[a]-GV.lon[b]),groups=[];
+function govGroups(T,pool){
+  pool=pool||GV.n.map((_,i)=>i);
+  const order=[...pool].sort((a,b)=>GV.lat[a]-GV.lat[b]||GV.lon[a]-GV.lon[b]),groups=[];
   order.forEach(c=>{let placed=false;
     for(const g of groups){if(g.every(o=>govD(c,o).min<=T)){g.push(c);placed=true;break}}
     if(!placed)groups.push([c])});
@@ -113,37 +132,233 @@ function govName(g){
   return GV.n[best];
 }
 function govMax(g){let mx=0,est=0;for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){const d=govD(g[i],g[j]);if(d.min>mx)mx=d.min;if(d.est)est++}return{mx,est}}
+function gVerd(min,n){if(n===1)return["مدينة واحدة","#7f8c8d"];if(min<=60)return["ممتاز","#1a9850"];if(min<=90)return["جيد","#6aa526"];if(min<=150)return["مقبول","#d49a00"];return["بعيد — يُفضّل الفصل","#d73027"]}
+function gLineCol(min){return min>120?"#d73027":min>=60?"#f5b301":"#1a9850"}
+function gSay(h){$("#govStat").innerHTML=h}
+
+/* --- الحالة --- */
+function gNewState(T){return{T,cl:{},pt:GV.n.map(()=>null),ex:new Set(),hid:new Set(),nc:0}}
+function gUnique(nm,except){if(!GS.cl[nm]||nm===except)return nm;let k=2;while(GS.cl[nm+" "+k]&&nm+" "+k!==except)k++;return nm+" "+k}
+function gAddGroup(cities,name,manual){const id=gUnique(name||govName(cities));
+  GS.cl[id]={color:GPAL[GS.nc++%GPAL.length],manual:!!manual,cities:[...cities]};cities.forEach(c=>GS.pt[c]=id);return id}
+function gSetGroups(groups){Object.keys(GS.cl).forEach(k=>delete GS.cl[k]);GS.pt=GV.n.map(()=>null);GS.hid=new Set();GS.nc=0;
+  groups.forEach(g=>gAddGroup(g))}
+function gRenameKey(old,nn){const e=Object.keys(GS.cl).map(k=>k===old?[nn,GS.cl[old]]:[k,GS.cl[k]]);
+  GS.cl={};e.forEach(([k,v])=>GS.cl[k]=v);GS.cl[nn].cities.forEach(c=>GS.pt[c]=nn);
+  if(GS.hid.has(old)){GS.hid.delete(old);GS.hid.add(nn)}}
+function gAuto(id){const c=GS.cl[id];if(!c||c.manual)return id;const nn=gUnique(govName(c.cities),id);if(nn!==id)gRenameKey(id,nn);return nn}
+function gSer(){const o={T:GS.T,on:GON,nc:GS.nc,ex:[...GS.ex].map(i=>GV.n[i]),hid:[...GS.hid],cl:{}};
+  Object.keys(GS.cl).forEach(k=>{const c=GS.cl[k];o.cl[k]={color:c.color,manual:c.manual,cities:c.cities.map(i=>GV.n[i])}});return o}
+function gDes(o){const idx={};GV.n.forEach((n,i)=>idx[n]=i);GS=gNewState(o.T);GS.nc=o.nc||0;
+  Object.keys(o.cl).forEach(k=>{const cs=o.cl[k].cities.map(n=>idx[n]).filter(x=>x!=null);if(!cs.length)return;
+    GS.cl[k]={color:o.cl[k].color,manual:!!o.cl[k].manual,cities:cs};cs.forEach(c=>GS.pt[c]=k)});
+  GS.ex=new Set((o.ex||[]).map(n=>idx[n]).filter(x=>x!=null));GS.hid=new Set((o.hid||[]).filter(k=>GS.cl[k]))}
+function gSave(){try{localStorage.setItem(GKEY,JSON.stringify(gSer()))}catch(e){}}
+function gSnap(){GUNDO.push(JSON.stringify(gSer()));if(GUNDO.length>40)GUNDO.shift()}
+function gUndo(){if(!GUNDO.length){gSay("لا توجد خطوة للتراجع عنها.");return}
+  gDes(JSON.parse(GUNDO.pop()));$("#govMin").value=GS.T;gSave();gRender();gSay("↩️ تراجعت عن آخر تعديل.")}
+
+/* --- التعديلات --- */
+function gMove(city,tgt){
+  gSnap();const old=GS.pt[city];
+  if(tgt!=="__none__")GS.ex.delete(city);
+  Object.keys(GS.cl).forEach(id=>{GS.cl[id].cities=GS.cl[id].cities.filter(x=>x!==city)});
+  if(tgt==="__none__")GS.pt[city]=null;
+  else{if(tgt==="__new__"){tgt=gUnique(GV.n[city]);GS.cl[tgt]={color:GPAL[GS.nc++%GPAL.length],manual:false,cities:[]}}
+    if(!GS.cl[tgt])GS.cl[tgt]={color:"#888",manual:false,cities:[]};
+    GS.cl[tgt].cities.push(city);GS.pt[city]=tgt}
+  Object.keys(GS.cl).forEach(id=>{if(!GS.cl[id].cities.length){delete GS.cl[id];GS.hid.delete(id)}});
+  if(old&&GS.cl[old])gAuto(old);
+  if(tgt!=="__none__"&&GS.cl[tgt])tgt=gAuto(tgt);
+  gSave();gRender();return tgt}
+function gExclude(c){gSnap();const old=GS.pt[c];
+  Object.keys(GS.cl).forEach(id=>{GS.cl[id].cities=GS.cl[id].cities.filter(x=>x!==c)});
+  Object.keys(GS.cl).forEach(id=>{if(!GS.cl[id].cities.length){delete GS.cl[id];GS.hid.delete(id)}});
+  GS.pt[c]=null;if(old&&GS.cl[old])gAuto(old);GS.ex.add(c);MAP.closePopup();gSave();gRender();
+  gSay("🚫 استُبعدت <b>"+GV.n[c]+"</b> من التجميع (تبقى ظاهرة على الخريطة).")}
+function gInclude(c){gSnap();GS.ex.delete(c);MAP.closePopup();gSave();gRender();gSay("↩️ رجعت <b>"+GV.n[c]+"</b> للتجميع (بدون مجموعة الآن).")}
+function gEject(c){gMove(c,"__none__");MAP.closePopup();gSay("🗑️ أُخرجت <b>"+GV.n[c]+"</b> من مجموعتها.")}
+function gRename(id,nn){nn=(nn||"").trim();if(!nn||nn===id)return true;if(GS.cl[nn])return false;
+  gSnap();gRenameKey(id,nn);GS.cl[nn].manual=true;gSave();gRender();gSay("✒️ اسم المجموعة صار <b>"+nn+"</b>");return true}
+function gDrop(src,t){if(src===t)return;const tc=GS.pt[t];let where;
+  if(tc)where=gMove(src,tc);else{const nid=gMove(src,"__new__");where=gMove(t,nid)}
+  const d=govD(src,t);gSay("🔗 ضممت <b>"+GV.n[src]+"</b> و<b>"+GV.n[t]+"</b> ("+d.km+" كم / "+govFmt(d.min)+") في <b>"+where+"</b>")}
+function gDiam(g){return govMax(g).mx}
+function gOptK(K){
+  const pool=GV.n.map((_,i)=>i).filter(i=>!GS.ex.has(i));
+  if(K<1||K>pool.length){gSay("⚠ اكتب عدداً بين 1 و"+pool.length+".");return}
+  gSnap();
+  const cand=new Set();for(let a=0;a<pool.length;a++)for(let b=a+1;b<pool.length;b++)cand.add(Math.ceil(govD(pool[a],pool[b]).min));
+  const cs=[0,...[...cand].sort((a,b)=>a-b)];let lo=0,hi=cs.length-1;
+  while(lo<hi){const mid=(lo+hi)>>1;if(govGroups(cs[mid],pool).length<=K)hi=mid;else lo=mid+1}
+  let groups=govGroups(cs[lo],pool);
+  while(groups.length<K){let bi=-1,bd=-1;groups.forEach((g,i)=>{if(g.length>1){const d=gDiam(g);if(d>bd){bd=d;bi=i}}});if(bi<0)break;
+    const g=groups[bi];let pa=g[0],pb=g[1],pm=-1;
+    for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++){const d=govD(g[a],g[b]).min;if(d>pm){pm=d;pa=g[a];pb=g[b]}}
+    const A=[],B=[];g.forEach(c=>{(govD(c,pa).min<=govD(c,pb).min?A:B).push(c)});
+    groups.splice(bi,1,A,B)}
+  GS.T=cs[lo];
+  gSetGroups(groups);gSave();gRender();
+  gSay("🎯 وزّعت المحافظات على <b>"+groups.length+"</b> مجموعة (أقصى زمن داخل أي مجموعة "+govFmt(Math.max(...groups.map(gDiam)))+"). الأسماء والتعديلات اليدوية السابقة أُعيد ضبطها، والمستبعدة بقيت مستبعدة.")}
+
+/* --- الرسم --- */
+function gVisible(i){const g=GS.pt[i];if(g)return !GS.hid.has(g);return !$("#govHideNone").checked}
+function gPopup(i){
+  const d=document.createElement("div");d.style.cssText="direction:rtl;font-family:Tajawal,sans-serif;font-size:13px;min-width:190px;color:#10241b";
+  const id=GS.pt[i],ex=GS.ex.has(i);
+  let s="<b>"+GV.n[i]+"</b> <span style=\"color:#567;font-size:11px\">("+GV.reg[i]+")</span>";
+  if(ex)s+="<br><b style=\"color:#c0392b\">🚫 مستبعدة من التجميع</b>";else if(!id)s+="<br>بدون مجموعة";
+  d.innerHTML=s;
+  const btn=(txt,bg,fn,par)=>{const b=document.createElement("button");b.type="button";b.textContent=txt;
+    b.style.cssText="margin-top:7px;display:block;width:100%;cursor:pointer;background:"+bg+";color:#fff;border:0;border-radius:5px;padding:6px;font-family:Tajawal,sans-serif";b.onclick=fn;(par||d).appendChild(b)};
+  if(ex)btn("↩️ أرجعها للتجميع","#2e7d32",()=>gInclude(i));
+  else if(id){const c=GS.cl[id],mm=govMax(c.cities),[v,vc]=gVerd(mm.mx,c.cities.length);
+    const blk=document.createElement("div");blk.style.cssText="margin-top:6px;border-top:1px solid #9bb;padding-top:6px";
+    blk.innerHTML="📦 <b>"+id+"</b><br>عدد المحافظات: "+c.cities.length+"<br>أقصى زمن: <b>"+(c.cities.length>1?govFmt(mm.mx):"—")+"</b><br>التقييم: <b style=\"color:"+vc+"\">"+v+"</b>"+(mm.est?"<br><span style=\"color:#b0306b\">"+mm.est+" مسار تقديري</span>":"")+
+      "<div style=\"color:#567;font-size:11px;margin-top:3px\">"+c.cities.map(x=>GV.n[x]).join("، ")+"</div>";
+    btn("🔍 تقريب على المجموعة","#0d5136",()=>{MAP.closePopup();gFocus(id)},blk);
+    const inp=document.createElement("input");inp.type="text";inp.value=id;inp.style.cssText="margin-top:7px;width:100%;padding:6px;border-radius:5px;border:1px solid #1c7a52;font-family:Tajawal,sans-serif;box-sizing:border-box";blk.appendChild(inp);
+    btn("✒️ تغيير اسم المجموعة","#6a4aa0",()=>{if(gRename(id,inp.value))MAP.closePopup();else inp.style.borderColor="#ff5252"},blk);
+    d.appendChild(blk);
+    if(c.cities.length===1)btn("🗑️ احذف هذه المجموعة","#7a2e2e",()=>gEject(i));
+    btn("🚫 استبعد "+GV.n[i]+" من التجميع","#8a5a00",()=>gExclude(i));
+  }else{
+    btn("➕ اجعلها مجموعة مستقلة","#0d5136",()=>{const w=gMove(i,"__new__");MAP.closePopup();gSay("➕ أنشأت <b>"+w+"</b>")});
+    btn("🚫 استبعدها من التجميع","#8a5a00",()=>gExclude(i));
+  }
+  return d}
+function gFocus(id){GHI.forEach(m=>m.setStyle({weight:1,radius:6}));GHI=[];const pts=[];
+  (GS.cl[id]?GS.cl[id].cities:[]).forEach(i=>{const m=GM[i];m.setStyle({weight:3,color:"#000",radius:9});GHI.push(m);pts.push([GV.lat[i],GV.lon[i]])});
+  if(pts.length>1)MAP.fitBounds(pts,{padding:[60,60],maxZoom:9});else if(pts.length===1)MAP.setView(pts[0],9)}
+function gBuildMarkers(){
+  if(GLAYER)MAP.removeLayer(GLAYER);GLAYER=L.layerGroup().addTo(MAP);GM=[];
+  GV.n.forEach((n,i)=>{
+    const m=L.circleMarker([GV.lat[i],GV.lon[i]],{radius:6,color:"#06281c",weight:1.2,fillColor:"#9aa7b4",fillOpacity:.95});
+    m.bindPopup(()=>gPopup(i));m.bindTooltip(n,{direction:"top"});
+    m.on("mousedown",e=>{GCON=i;MAP.dragging.disable();L.DomEvent.stop(e)});
+    GM.push(m)})}
+function gRenderMarkers(){GV.n.forEach((n,i)=>{const m=GM[i],ex=GS.ex.has(i),g=GS.pt[i];
+  m.setStyle({fillColor:ex?"#555":g?GS.cl[g].color:"#9aa7b4",color:ex?"#ff5252":"#06281c",weight:ex?2:1.2,dashArray:ex?"3,3":null,radius:6});
+  if(gVisible(i)){if(!GLAYER.hasLayer(m))m.addTo(GLAYER)}else if(GLAYER.hasLayer(m))GLAYER.removeLayer(m);
+  const on=$("#govNames").checked;m.unbindTooltip();
+  m.bindTooltip(n+(g?" — "+g:""),on?{permanent:true,direction:"right",className:"lbl",offset:[6,0]}:{direction:"top"});
+  if(on&&GLAYER.hasLayer(m))m.openTooltip()});GHI=[]}
+function gAnchor(c){let la=0,lo=0;c.cities.forEach(i=>{la+=GV.lat[i];lo+=GV.lon[i]});la/=c.cities.length;lo/=c.cities.length;
+  let best=c.cities[0],bd=1e9;c.cities.forEach(i=>{const d=(GV.lat[i]-la)**2+(GV.lon[i]-lo)**2;if(d<bd){bd=d;best=i}});return best}
+function gRenderLines(){
+  if(GLINES)MAP.removeLayer(GLINES);GLINES=L.layerGroup();
+  if($("#govLines").checked)Object.keys(GS.cl).forEach(id=>{if(GS.hid.has(id))return;const ct=GS.cl[id].cities;
+    const pairs=[];
+    if(ct.length<=20){for(let a=0;a<ct.length;a++)for(let b=a+1;b<ct.length;b++)pairs.push([ct[a],ct[b]])}
+    else{const h=gAnchor(GS.cl[id]);ct.forEach(c=>{if(c!==h)pairs.push([h,c])})}
+    pairs.forEach(([a,b])=>{const d=govD(a,b);
+      L.polyline([[GV.lat[a],GV.lon[a]],[GV.lat[b],GV.lon[b]]],{color:gLineCol(d.min),weight:4,opacity:.75,dashArray:d.est?"5,5":null})
+        .bindTooltip(GV.n[a]+" ↔ "+GV.n[b]+": "+d.km+" كم / "+govFmt(d.min)+(d.est?" ≈ تقديري":"")).bindPopup(()=>gLinePopup(a,b)).addTo(GLINES)})});
+  GLINES.addTo(MAP);if(GLAYER)GLAYER.eachLayer(l=>l.bringToFront&&l.bringToFront())}
+function gLinePopup(a,b){const d=govD(a,b),el=document.createElement("div");el.style.cssText="direction:rtl;font-family:Tajawal,sans-serif;font-size:13px;min-width:150px;color:#10241b";
+  el.innerHTML="<b>"+GV.n[a]+"</b> ↔ <b>"+GV.n[b]+"</b><br>"+d.km+" كم / "+govFmt(d.min)+(d.est?" ≈ تقديري":"")+"<hr style=\"margin:5px 0\">حذف الرابط بإخراج:";
+  [a,b].forEach(x=>{const bt=document.createElement("button");bt.type="button";bt.textContent="🗑️ "+GV.n[x];
+    bt.style.cssText="margin-top:5px;display:block;width:100%;cursor:pointer;background:#7a2e2e;color:#fff;border:0;border-radius:5px;padding:6px;font-family:Tajawal,sans-serif";
+    bt.onclick=()=>gEject(x);el.appendChild(bt)});return el}
+function gRenderLabels(){
+  if(GLABELS)MAP.removeLayer(GLABELS);GLABELS=L.layerGroup();
+  if($("#govLbl").checked){const z=MAP.getZoom(),fs=z<=5?7:z<=6?8:z<=7?10:z<=8?11:z<=9?12:13;
+    Object.keys(GS.cl).forEach(id=>{if(GS.hid.has(id))return;const c=GS.cl[id],p=gAnchor(c);
+      const t=L.tooltip({permanent:true,direction:"center",className:"glbl",interactive:true}).setLatLng([GV.lat[p],GV.lon[p]]).setContent("<span style=\"font-size:"+fs+"px\">"+id+"</span>");
+      GLABELS.addLayer(t);t.on("click",()=>gFocus(id))})}
+  GLABELS.addTo(MAP)}
+function gRenderList(){
+  const ids=Object.keys(GS.cl).sort((a,b)=>GS.cl[b].cities.length-GS.cl[a].cities.length||a.localeCompare(b,"ar"));
+  const box=$("#govList");box.innerHTML="";
+  ids.forEach(id=>{const c=GS.cl[id],mm=govMax(c.cities),[v,vc]=gVerd(mm.mx,c.cities.length);
+    const regs=[...new Set(c.cities.map(i=>GV.reg[i].replace("منطقة ","")))];
+    const d=document.createElement("div");d.className="res";d.dataset.g=id;d.style.cssText="border-right:6px solid "+c.color+";cursor:pointer";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=!GS.hid.has(id);cb.title="إظهار/إخفاء المجموعة";
+    cb.onclick=e=>e.stopPropagation();cb.onchange=()=>{if(cb.checked)GS.hid.delete(id);else GS.hid.add(id);gSave();gRenderMarkers();gRenderLines();gRenderLabels()};
+    const rb=document.createElement("button");rb.type="button";rb.textContent="✏️";rb.title="إعادة تسمية";
+    rb.style.cssText="float:left;width:auto;margin:0 0 0 4px;padding:1px 7px;font-size:11px;background:#6a4aa0;border:0;border-radius:6px;color:#fff;cursor:pointer";
+    rb.onclick=e=>{e.stopPropagation();gStartRename(d,id)};
+    const body=document.createElement("div");
+    body.innerHTML="<span class=\"gv\" style=\"background:"+vc+";color:#fff;border-radius:8px;padding:0 7px;font-size:11px;margin-left:6px\">"+v+"</span><b>مجموعة "+id+"</b> · "+c.cities.length+" "+(c.cities.length===1?"محافظة":"محافظات")+(c.cities.length>1?" · أقصى زمن "+govFmt(mm.mx):"")+(mm.est?" · "+mm.est+" تقديري":"")+
+      "<br><small style=\"color:#9fdcbd\">"+c.cities.map(i=>GV.n[i]).join("، ")+(regs.length>1?"<br>تمتد على: "+regs.join("، "):"")+"</small>";
+    d.appendChild(cb);d.appendChild(rb);d.appendChild(body);d.onclick=()=>gFocus(id);box.appendChild(d)});
+  if(GS.ex.size){const d=document.createElement("div");d.className="res";d.style.cssText="border-right:6px solid #ff5252";d.dataset.g="__ex__";
+    d.innerHTML="<b>🚫 مستبعدة من التجميع ("+GS.ex.size+")</b><br><small style=\"color:#9fdcbd\">"+[...GS.ex].map(i=>GV.n[i]).join("، ")+"</small>";box.appendChild(d)}}
+function gStartRename(d,id){d.onclick=null;d.innerHTML="";
+  const inp=document.createElement("input");inp.type="text";inp.value=id;inp.style.cssText="width:62%;padding:5px;border-radius:5px;border:1px solid #1c7a52;font-family:Tajawal,sans-serif";inp.onclick=e=>e.stopPropagation();
+  const ok=document.createElement("button");ok.type="button";ok.textContent="✓ حفظ";ok.style.cssText="width:auto;margin:0 5px;padding:5px 10px;background:#2e7d32;border:0;border-radius:5px;color:#fff;cursor:pointer;font-family:Tajawal,sans-serif";
+  ok.onclick=e=>{e.stopPropagation();if(!gRename(id,inp.value)){inp.style.borderColor="#ff5252";return}gRender()};
+  d.appendChild(inp);d.appendChild(ok);inp.focus()}
+function gRefreshSel(){
+  const order=GV.n.map((n,i)=>i).sort((a,b)=>GV.n[a].localeCompare(GV.n[b],"ar"));
+  const cur=$("#govCity").value;
+  $("#govCity").innerHTML="<option value=\"\">— اختر محافظة —</option>"+order.map(i=>"<option value=\""+i+"\">"+GV.n[i]+" ("+(GS.pt[i]||(GS.ex.has(i)?"مستبعدة":"بدون"))+")</option>").join("");$("#govCity").value=cur;
+  $("#govTgt").innerHTML=Object.keys(GS.cl).map(id=>"<option value=\""+id+"\">"+id+"</option>").join("")+"<option value=\"__none__\">— بدون مجموعة —</option><option value=\"__new__\">+ مجموعة جديدة</option><option value=\"__exclude__\">🚫 استبعاد من التجميع</option>";
+  ["govA","govB"].forEach(k=>{const e=$("#"+k),v=e.value;e.innerHTML="<option value=\"\">— "+(k==="govA"?"المحافظة الأولى":"المحافظة الثانية")+" —</option>"+order.map(i=>"<option value=\""+i+"\">"+GV.n[i]+"</option>").join("");e.value=v})}
+function gStat(){
+  const ids=Object.keys(GS.cl);let worst=0,est=0,single=0,big=0,ng=0;
+  ids.forEach(id=>{const c=GS.cl[id],mm=govMax(c.cities);ng+=c.cities.length;if(mm.mx>worst)worst=mm.mx;est+=mm.est;if(c.cities.length===1)single++;if(c.cities.length>big)big=c.cities.length});
+  const groups=ids.map(id=>GS.cl[id].cities.map(i=>GV.n[i]));
+  window.__gov={T:GS.T,groups,worst,single,est,excluded:[...GS.ex].map(i=>GV.n[i]),names:ids};
+  gSay("✓ <b>"+ids.length+"</b> مجموعة تضم "+ng+" من "+GV.n.length+" محافظة (حد "+GS.T+" دقيقة). أقصى زمن فعلي داخل مجموعة: "+govFmt(worst)+". محافظات وحدها: "+single+". أكبر مجموعة: "+big+"."+(GS.ex.size?" مستبعدة: "+GS.ex.size+".":"")+(est?"<br><small>داخل المجموعات "+est+" مسافة تقديرية (خط مستقيم × 1.3) لأن قوقل لم يعطِ زمنها.</small>":""))}
+function gRender(keepMsg){
+  if(!GS)return;
+  gRenderMarkers();gRenderLines();gRenderLabels();gRenderList();gRefreshSel();
+  if(keepMsg!==false)gStat()}
 function govOff(){
-  if(GLAYER){MAP.removeLayer(GLAYER);GLAYER=null}
+  GON=false;if(GLAYER){MAP.removeLayer(GLAYER);GLAYER=null}if(GLINES){MAP.removeLayer(GLINES);GLINES=null}if(GLABELS){MAP.removeLayer(GLABELS);GLABELS=null}
   if(!MAP.hasLayer(LAYER))LAYER.addTo(MAP);
-  $("#govStat").textContent="تم إخفاء المحافظات.";$("#govList").innerHTML="";GGROUPS=[];
-}
+  if(window.__govMeas){MAP.removeLayer(window.__govMeas);window.__govMeas=null}
+  $("#govList").innerHTML="";gSay("تم إخفاء المحافظات.");if(GS)gSave();window.__gov=undefined}
+function gParseT(){const raw=$("#govMin").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9]/g,"");return parseInt(raw)}
+function gShow(){GON=true;const hide=$("#govHideClubs").checked;if(hide)MAP.removeLayer(LAYER);else if(!MAP.hasLayer(LAYER))LAYER.addTo(MAP)}
 async function govRun(){
-  const st=$("#govStat");
   try{
-    const raw=$("#govMin").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9]/g,"");const T=parseInt(raw);
-    if(!T||T<=0){st.textContent="⚠ اكتب عدد دقائق صحيحاً.";return}
-    st.textContent="جارٍ الحساب…";await govLoad();
-    const groups=govGroups(T);GGROUPS=groups;
-    if(GLAYER)MAP.removeLayer(GLAYER);GLAYER=L.layerGroup().addTo(MAP);
-    const hide=$("#govHideClubs").checked;if(hide)MAP.removeLayer(LAYER);else if(!MAP.hasLayer(LAYER))LAYER.addTo(MAP);
-    const rows=[];let worst=0,estAll=0,single=0,biggest=0;
-    groups.forEach((g,gi)=>{
-      const col=GPAL[gi%GPAL.length],nm=govName(g),mm=govMax(g);if(mm.mx>worst)worst=mm.mx;estAll+=mm.est;if(g.length===1)single++;if(g.length>biggest)biggest=g.length;
-      g.forEach(i=>{
-        const m=L.circleMarker([GV.lat[i],GV.lon[i]],{radius:6,color:"#06281c",weight:1.2,fillColor:col,fillOpacity:.95,bubblingMouseEvents:false});
-        m.bindTooltip(GV.n[i]+" — مجموعة "+nm,{direction:"top"});m.addTo(GLAYER)});
-      const regs=[...new Set(g.map(i=>GV.reg[i].replace("منطقة ","")))];
-      rows.push({gi,g,col,nm,mm,regs});
-    });
-    rows.sort((a,b)=>b.g.length-a.g.length||a.nm.localeCompare(b.nm,"ar"));
-    $("#govList").innerHTML=rows.map(r=>`<div class="res" data-g="${r.gi}" style="border-right:6px solid ${r.col};cursor:pointer"><b>مجموعة ${r.nm}</b> · ${r.g.length} ${r.g.length===1?"محافظة":"محافظات"}${r.g.length>1?" · أقصى زمن "+govFmt(r.mm.mx):""}<br><small style="color:#9fdcbd">${r.g.map(i=>GV.n[i]).join("، ")}${r.regs.length>1?"<br>تمتد على: "+r.regs.join("، "):""}</small></div>`).join("");
-    $$("#govList [data-g]").forEach(d=>d.addEventListener("click",()=>{const r=rows.find(x=>x.gi===Number(d.dataset.g));
-      const b=L.latLngBounds(r.g.map(i=>[GV.lat[i],GV.lon[i]]));MAP.fitBounds(b.pad(.4),{maxZoom:9})}));
-    const nn=GV.n.length;
-    st.innerHTML=`✓ <b>${groups.length}</b> مجموعة لـ ${nn} محافظة (حد ${T} دقيقة). أقصى زمن فعلي داخل مجموعة: ${govFmt(worst)}. محافظات وحدها: ${single}. أكبر مجموعة: ${biggest}.`+(estAll?`<br><small>داخل المجموعات ${estAll} مسافة تقديرية (خط مستقيم × 1.3) لأن قوقل لم يعطِ زمنها.</small>`:"");
-    window.__gov={T,groups:groups.map(g=>g.map(i=>GV.n[i])),worst,single,est:estAll};
-  }catch(e){st.textContent="⚠ خطأ: "+e.message}
+    const T=gParseT();if(!T||T<=0){gSay("⚠ اكتب عدد دقائق صحيحاً.");return}
+    gSay("جارٍ الحساب…");await govLoad();
+    if(GS)gSnap();const oldEx=GS?GS.ex:new Set();
+    GS=gNewState(T);GS.ex=oldEx;
+    gBuildMarkers();gSetGroups(govGroups(T,GV.n.map((_,i)=>i).filter(i=>!GS.ex.has(i))));
+    gShow();gSave();gRender();
+  }catch(e){gSay("⚠ خطأ: "+e.message)}}
+async function govRestore(){
+  try{const raw=localStorage.getItem(GKEY);if(!raw)return;const o=JSON.parse(raw);if(!o||!o.on||!o.cl)return;
+    await govLoad();gDes(o);$("#govMin").value=o.T;gBuildMarkers();gShow();gRender();
+    gSay("✓ استرجعت تجميعك المحفوظ. "+$("#govStat").innerHTML)}catch(e){}}
+async function gMoveBtn(){if(!GS){gSay("اضغط «احسب التجميع» أولاً.");return}
+  const c=$("#govCity").value;if(c===""){gSay("اختر محافظة أولاً.");return}const i=Number(c),t=$("#govTgt").value;
+  if(t==="__exclude__"){gExclude(i);return}
+  const w=gMove(i,t);gSay("✓ نُقلت <b>"+GV.n[i]+"</b> إلى <b>"+(w==="__none__"?"بدون مجموعة":w)+"</b> (محفوظ)")}
+function gMeasure(){
+  const a=$("#govA").value,b=$("#govB").value,res=$("#govDres");
+  if(!GV||a===""||b===""||a===b){res.textContent="اختر محافظتين مختلفتين لعرض المسافة.";return}
+  const i=Number(a),j=Number(b),d=govD(i,j);
+  res.innerHTML="<b>"+GV.n[i]+"</b> ↔ <b>"+GV.n[j]+"</b><br>المسافة"+(d.est?" (تقديرية)":" (قوقل مابس)")+": <b>"+d.km+" كم</b><br>زمن القيادة"+(d.est?" (تقديري)":" (قوقل مابس)")+": <b>"+govFmt(d.min)+"</b>";
+  if(window.__govMeas)MAP.removeLayer(window.__govMeas);
+  window.__govMeas=L.polyline([[GV.lat[i],GV.lon[i]],[GV.lat[j],GV.lon[j]]],{color:"#e63946",weight:3,dashArray:"6,6"}).addTo(MAP);
+  MAP.fitBounds([[GV.lat[i],GV.lon[i]],[GV.lat[j],GV.lon[j]]],{padding:[80,80]})}
+function gGmaps(){const a=$("#govA").value,b=$("#govB").value;if(!GV||a===""||b===""){$("#govDres").textContent="اختر محافظتين أولاً";return}
+  window.open("https://www.google.com/maps/dir/?api=1&origin="+GV.lat[a]+","+GV.lon[a]+"&destination="+GV.lat[b]+","+GV.lon[b]+"&travelmode=driving","_blank")}
+function gWire(){
+  $("#govGo").addEventListener("click",govRun);$("#govOff").addEventListener("click",govOff);
+  $("#govMin").addEventListener("keydown",e=>{if(e.key==="Enter")govRun()});
+  $("#govKGo").addEventListener("click",async()=>{await govLoad();if(!GS){GS=gNewState(gParseT()||90);gBuildMarkers();gSetGroups(govGroups(GS.T));gShow()}
+    const K=parseInt($("#govK").value);if(!K){gSay("⚠ اكتب عدد المجموعات المطلوب.");return}gOptK(K)});
+  $("#govUndo").addEventListener("click",gUndo);
+  $("#govMove").addEventListener("click",gMoveBtn);
+  $("#govCity").addEventListener("change",()=>{const c=$("#govCity").value;if(c!==""&&GS&&GS.pt[c])$("#govTgt").value=GS.pt[c]});
+  ["govLines","govLbl","govNames","govHideNone"].forEach(k=>$("#"+k).addEventListener("change",()=>{if(GS&&GON)gRender(false)}));
+  $("#govHideClubs").addEventListener("change",()=>{if(!GON)return;if($("#govHideClubs").checked)MAP.removeLayer(LAYER);else if(!MAP.hasLayer(LAYER))LAYER.addTo(MAP)});
+  $("#govA").addEventListener("change",gMeasure);$("#govB").addEventListener("change",gMeasure);$("#govGm").addEventListener("click",gGmaps);
+  MAP.on("zoomend",()=>{if(GS&&GON)gRenderLabels()});
+  MAP.on("mousemove",e=>{if(GCON===null)return;if(GRUB)MAP.removeLayer(GRUB);
+    GRUB=L.polyline([[GV.lat[GCON],GV.lon[GCON]],[e.latlng.lat,e.latlng.lng]],{color:"#e63946",weight:3,dashArray:"6,6",interactive:false}).addTo(MAP)});
+  MAP.on("mouseup",e=>{if(GCON===null)return;const src=GCON;GCON=null;setTimeout(()=>MAP.dragging.enable(),0);
+    if(GRUB){MAP.removeLayer(GRUB);GRUB=null}
+    const pt=MAP.latLngToContainerPoint(e.latlng);let best=null,bd=1e9;
+    GV.n.forEach((n,i)=>{if(!gVisible(i))return;const q=MAP.latLngToContainerPoint([GV.lat[i],GV.lon[i]]),d=pt.distanceTo(q);if(d<bd){bd=d;best=i}});
+    if(best!==null&&bd<30&&best!==src)gDrop(src,best)});
+  govRestore();
 }
 function color(c){
   const m=$("#colBy").value;
