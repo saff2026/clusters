@@ -71,6 +71,14 @@
    <select id="govB"><option value="">— المحافظة الثانية —</option></select>
    <button class="chip" id="govGm" type="button" style="margin-top:4px">افتح في قوقل مابس</button>
    <div id="govDres" class="res" style="margin-top:4px">اختر محافظتين لعرض المسافة.</div>
+   <details id="govTree" style="margin-top:10px"><summary style="cursor:pointer;color:#ffd166;font-weight:700">🗺️ المناطق الإدارية والمحافظات (شيل ما تبغاه من التوزيع)</summary>
+    <p class="lab" style="margin:6px 0">المحافظة المعلّمة تدخل في التوزيع. شيل العلامة لاستبعادها من كل التوزيعات، وشيل علامة المنطقة لاستبعاد كل محافظاتها.</p>
+    <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">
+     <button class="chip" id="govAllIn" type="button">✅ أدخل الكل</button>
+     <button class="chip" id="govTreeSum" type="button" disabled></button>
+    </div>
+    <div id="govTreeBody"></div>
+   </details>
    <div id="govStat" class="res" style="margin-top:6px">اكتب الزمن واضغط «احسب التجميع».</div>
    <div id="govList"></div>
    <div class="lab" style="margin-top:10px;color:#ffd166">📊 مقارنة الخيارات</div>
@@ -130,7 +138,7 @@ function initMap(){
 /* ===== تجميع المحافظات بالمسافة (نفس خوارزمية ومزايا البراعم والواعدين) ===== */
 const GPAL=['#e6194B','#3cb44b','#4363d8','#f58231','#911eb4','#16b2c4','#f032e6','#bf40bf','#9A6324','#800000','#808000','#000075','#2e8b57','#c71585','#1e90ff','#b8860b','#008080','#8b008b','#556b2f','#ff4500','#4682b4','#a0522d','#6a5acd','#d2691e','#008b45','#cd5c5c','#e07b00','#469990'];
 const GKEY="pyr_gov_v1";
-let GV=null,GLAYER=null,GLINES=null,GLABELS=null,GM=[],GS=null,GON=false,GUNDO=[],GCON=null,GRUB=null,GHI=[];
+const GPEND=new Set();let GV=null,GLAYER=null,GLINES=null,GLABELS=null,GM=[],GS=null,GON=false,GUNDO=[],GCON=null,GRUB=null,GHI=[];
 async function govLoad(){
   if(GV)return GV;
   const r=await fetch("govs.json?v=20261217a");if(!r.ok)throw new Error("تعذّر تحميل ملف المحافظات");
@@ -203,7 +211,8 @@ function gScnInit(){
 function gCurScn(){return GSC.list.find(x=>x.id===GSC.cur)}
 function gSave(){try{if(GSC){const e=gCurScn();if(e)e.state=GS?gSer():null;localStorage.setItem(GKEY2,JSON.stringify(GSC))}}catch(e){}
   try{gRenderScn()}catch(e){}}
-function gSnap(){GUNDO.push(JSON.stringify(gSer()));if(GUNDO.length>40)GUNDO.shift()}
+let GNOSNAP=false;
+function gSnap(){if(GNOSNAP){GNOSNAP=false;return}GUNDO.push(JSON.stringify(gSer()));if(GUNDO.length>40)GUNDO.shift()}
 function gUndo(){if(!GUNDO.length){gSay("لا توجد خطوة للتراجع عنها.");return}
   gDes(JSON.parse(GUNDO.pop()));if(GS.T)$("#govMin").value=GS.T;gSave();gRender();gSay("↩️ تراجعت عن آخر تعديل.")}
 
@@ -352,7 +361,7 @@ function gStat(){
   gSay("✓ <b>"+ids.length+"</b> مجموعة تضم "+ng+" من "+GV.n.length+" محافظة "+(GS.mode==="region"?"حسب المناطق الإدارية":GS.mode==="office"?"حسب مكاتب الوزارة":"("+gOptText(GS.opts,GS.T)+")")+". أقصى زمن فعلي داخل مجموعة: "+govFmt(worst)+". محافظات وحدها: "+single+". أكبر مجموعة: "+big+"."+(GS.ex.size?" مستبعدة: "+GS.ex.size+".":"")+(est?"<br><small>داخل المجموعات "+est+" مسافة تقديرية (خط مستقيم × 1.3) لأن قوقل لم يعطِ زمنها.</small>":""))}
 function gRender(keepMsg){
   if(!GS)return;
-  gRenderMarkers();gRenderLines();gRenderLabels();gRenderList();gRefreshSel();
+  gRenderMarkers();gRenderLines();gRenderLabels();gRenderList();gRefreshSel();gRenderTree();
   if(keepMsg!==false)gStat()}
 function govOff(){
   GON=false;if(GLAYER){MAP.removeLayer(GLAYER);GLAYER=null}if(GLINES){MAP.removeLayer(GLINES);GLINES=null}if(GLABELS){MAP.removeLayer(GLABELS);GLABELS=null}
@@ -365,7 +374,7 @@ async function govRun(){
   try{
     const T=gParseT();if(!T||T<=0){gSay("⚠ اكتب عدد دقائق صحيحاً.");return}
     gSay("جارٍ الحساب…");await govLoad();
-    if(GS)gSnap();const oldEx=GS?GS.ex:new Set();
+    if(GS)gSnap();const oldEx=GS?GS.ex:new Set(GPEND);GPEND.clear();
     GS=gNewState(T);GS.ex=oldEx;
     gBuildMarkers();gSetGroups(govGroups(T,GV.n.map((_,i)=>i).filter(i=>!GS.ex.has(i))));
     gShow();gSave();gRender();
@@ -376,7 +385,7 @@ async function govRestore(){
     gSay("✓ استرجعت تجميعك المحفوظ. "+$("#govStat").innerHTML)}catch(e){}}
 async function govRegion(){
   try{gSay("جارٍ الحساب…");await govLoad();
-    if(GS)gSnap();const oldEx=GS?GS.ex:new Set();
+    if(GS)gSnap();const oldEx=GS?GS.ex:new Set(GPEND);GPEND.clear();
     GS=gNewState(0);GS.mode="region";GS.T=null;GS.ex=oldEx;gBuildMarkers();
     const by={};GV.n.forEach((n,i)=>{if(GS.ex.has(i))return;(by[GV.reg[i]]=by[GV.reg[i]]||[]).push(i)});
     Object.keys(by).forEach(r=>gAddGroup(by[r],r.replace(/^(منطقة|المنطقة) /,""),true));
@@ -387,7 +396,7 @@ const OFFICES=[["الرياض","الرياض"],["الخرج","الخرج"],["ا�
  ["عسير","أبها"],["حائل","حائل"],["تبوك","تبوك"],["الباحة","الباحة"],["المدينة المنورة","المدينة المنورة"],["جازان","جازان"],["نجران","نجران"],["الجوف","سكاكا"],["الحدود الشمالية","عرعر"]];
 async function govOffices(){
   try{gSay("جارٍ الحساب…");await govLoad();
-    if(GS)gSnap();const oldEx=GS?GS.ex:new Set();
+    if(GS)gSnap();const oldEx=GS?GS.ex:new Set(GPEND);GPEND.clear();
     GS=gNewState(0);GS.mode="office";GS.T=null;GS.ex=oldEx;gBuildMarkers();
     const hubs=OFFICES.map(([nm,hub])=>({nm,i:GV.n.indexOf(hub)}));
     const bad=hubs.filter(h=>h.i<0);if(bad.length)throw new Error("مدينة المكتب غير موجودة: "+bad.map(h=>h.nm).join("، "));
@@ -451,7 +460,7 @@ async function gSwitch(id){
   gSave();const e=GSC.list.find(x=>x.id===id);if(!e)return;
   GSC.cur=id;GUNDO=[];
   if(e.state&&e.state.cl){await govLoad();gDes(e.state);gSetUI(GS.opts);if(GS.T)$("#govMin").value=GS.T;gBuildMarkers();gShow();gRender();gSay("🗂️ انتقلت إلى <b>"+e.name+"</b>. "+$("#govStat").innerHTML)}
-  else{govOffQuiet();GS=null;gSay("🗂️ <b>"+e.name+"</b> فارغ: اضبط الخيارات واضغط «احسب التجميع».")}
+  else{govOffQuiet();GS=null;GPEND.clear();gSay("🗂️ <b>"+e.name+"</b> فارغ: اضبط الخيارات واضغط «احسب التجميع».")}
   gSave()}
 function govOffQuiet(){GON=false;if(GLAYER){MAP.removeLayer(GLAYER);GLAYER=null}if(GLINES){MAP.removeLayer(GLINES);GLINES=null}if(GLABELS){MAP.removeLayer(GLABELS);GLABELS=null}
   if(!MAP.hasLayer(LAYER))LAYER.addTo(MAP);$("#govList").innerHTML="";window.__gov=undefined}
@@ -460,7 +469,7 @@ async function gNewScn(copy){
   const e={id,name,state:copy&&GS?JSON.parse(JSON.stringify(gSer())):null};GSC.list.push(e);
   GSC.cur=id;GUNDO=[];
   if(e.state){await govLoad();gDes(e.state);gBuildMarkers();gShow();gRender();gSay("➕ أنشأت <b>"+e.name+"</b> كنسخة من الخيار السابق، عدّل فيها كما تشاء.")}
-  else{govOffQuiet();GS=null;gSay("➕ أنشأت <b>"+e.name+"</b> فارغاً: اضبط الخيارات واضغط «احسب التجميع».")}
+  else{govOffQuiet();GS=null;GPEND.clear();gSay("➕ أنشأت <b>"+e.name+"</b> فارغاً: اضبط الخيارات واضغط «احسب التجميع».")}
   gSave()}
 let GDELT=null;
 function gDelScn(){const b=$("#govScnDel");
@@ -483,10 +492,46 @@ function gExportAll(){
   const csv="\ufeff"+rows.map(r=>r.map(x=>"\""+String(x).replace(/"/g,"\"\"")+"\"").join(",")).join("\r\n");
   window.__govCsv=csv;
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="pyramid_groups_by_option.csv";a.click()}
+const GREG_ORDER=["الرياض","مكة","المدينة","القصيم","الشرقية","عسير","تبوك","حائل","الحدود","جازان","نجران","الباحة","الجوف"];
+const GOPEN=new Set();
+function gExSet(){return GS?GS.ex:GPEND}
+function gRenderTree(){
+  const body=document.getElementById("govTreeBody");if(!body||!GV)return;
+  const ex=gExSet(),regs={};GV.n.forEach((n,i)=>{(regs[GV.reg[i]]=regs[GV.reg[i]]||[]).push(i)});
+  const rk=Object.keys(regs).sort((a,b)=>{const f=r=>{const k=GREG_ORDER.findIndex(x=>r.includes(x));return k<0?99:k};return f(a)-f(b)});
+  body.innerHTML="";let inc=0;
+  rk.forEach(r=>{const idx=regs[r].sort((a,b)=>GV.n[a].localeCompare(GV.n[b],"ar")),n=idx.filter(i=>!ex.has(i)).length;inc+=n;
+    const d=document.createElement("details");d.open=GOPEN.has(r);d.style.cssText="margin:3px 0;border:1px solid #2c6a52;border-radius:8px;padding:3px 8px";
+    d.addEventListener("toggle",()=>{if(d.open)GOPEN.add(r);else GOPEN.delete(r)});
+    const sm=document.createElement("summary");sm.style.cssText="cursor:pointer";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=n===idx.length;cb.indeterminate=n>0&&n<idx.length;cb.dataset.reg=r;
+    cb.onclick=e=>e.stopPropagation();cb.onchange=()=>gToggleRegion(r,cb.checked);
+    sm.appendChild(cb);sm.appendChild(document.createTextNode(" "+r.replace(/^(منطقة|المنطقة) /,"")+" — "+n+" من "+idx.length));d.appendChild(sm);
+    idx.forEach(i=>{const l=document.createElement("label");l.style.cssText="display:block;margin:2px 14px;cursor:pointer;"+(ex.has(i)?"opacity:.55;text-decoration:line-through":"");
+      const c=document.createElement("input");c.type="checkbox";c.checked=!ex.has(i);c.dataset.gov=i;c.onchange=()=>gToggleOne(i,c.checked);
+      l.appendChild(c);l.appendChild(document.createTextNode(" "+GV.n[i]+(GS&&GS.pt[i]?"  ← "+GS.pt[i]:"")));d.appendChild(l)});
+    body.appendChild(d)});
+  const sum=document.getElementById("govTreeSum");if(sum)sum.textContent="المشمولة: "+inc+" من "+GV.n.length;
+  window.__govIncluded=inc}
+async function gRerun(){
+  if(!GS){gRenderTree();return}
+  GNOSNAP=true;const m=GS.mode;if(m==="region")return govRegion();if(m==="office")return govOffices();
+  if(GS.T)$("#govMin").value=GS.T;gSetUI(GS.opts);return govRun()}
+async function gToggleOne(i,on){await govLoad();
+  if(!GS){if(on)GPEND.delete(i);else GPEND.add(i);gRenderTree();return}
+  if(!on){gExclude(i);return}
+  gSnap();GS.ex.delete(i);await gRerun();gSay("↩️ أرجعت <b>"+GV.n[i]+"</b> للتوزيع وأعدت الحساب. "+$("#govStat").innerHTML)}
+async function gToggleRegion(r,on){await govLoad();
+  const idx=GV.n.map((n,i)=>i).filter(i=>GV.reg[i]===r),ex=gExSet();
+  if(GS)gSnap();
+  idx.forEach(i=>{if(on)ex.delete(i);else ex.add(i)});
+  if(!GS){gRenderTree();return}
+  await gRerun();gSay((on?"↩️ أدخلت":"🚫 استبعدت")+" كل محافظات <b>"+r.replace(/^(منطقة|المنطقة) /,"")+"</b> وأعدت الحساب. "+$("#govStat").innerHTML)}
+async function gAllIn(){await govLoad();if(GS)gSnap();gExSet().clear();if(!GS){gRenderTree();return}await gRerun()}
 function gWire(){
   $("#govGo").addEventListener("click",govRun);$("#govOff").addEventListener("click",govOff);
   $("#govMin").addEventListener("keydown",e=>{if(e.key==="Enter")govRun()});
-  $("#govKGo").addEventListener("click",async()=>{await govLoad();if(!GS){GS=gNewState(gParseT()||90);gBuildMarkers();gSetGroups(govGroups(GS.T));gShow()}
+  $("#govKGo").addEventListener("click",async()=>{await govLoad();if(!GS){GS=gNewState(gParseT()||90);GS.ex=new Set(GPEND);GPEND.clear();gBuildMarkers();gSetGroups(govGroups(GS.T));gShow()}
     const K=parseInt($("#govK").value);if(!K){gSay("⚠ اكتب عدد المجموعات المطلوب.");return}gOptK(K)});
   $("#govUndo").addEventListener("click",gUndo);
   ["govRule","govSeed","govSame"].forEach(k=>$("#"+k).addEventListener("change",()=>{gUnit();if(GS&&GON&&!GS.mode)govRun()}));
@@ -516,6 +561,8 @@ function gWire(){
   $("#govScnNew").addEventListener("click",()=>gNewScn(false));
   $("#govScnDel").addEventListener("click",gDelScn);
   $("#govExp").addEventListener("click",async()=>{await govLoad();gExportAll()});
+  $("#govAllIn").addEventListener("click",gAllIn);
+  govLoad().then(gRenderTree).catch(()=>{});
   gRenderScn();
   govRestore();
 }
