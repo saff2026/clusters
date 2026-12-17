@@ -249,7 +249,7 @@ function gRenderLines(){
   if(GLINES)MAP.removeLayer(GLINES);GLINES=L.layerGroup();
   if($("#govLines").checked)Object.keys(GS.cl).forEach(id=>{if(GS.hid.has(id))return;const ct=GS.cl[id].cities;
     const pairs=[];
-    if(ct.length<=20){for(let a=0;a<ct.length;a++)for(let b=a+1;b<ct.length;b++)pairs.push([ct[a],ct[b]])}
+    if(ct.length<=45){for(let a=0;a<ct.length;a++)for(let b=a+1;b<ct.length;b++)pairs.push([ct[a],ct[b]])}
     else{const h=gAnchor(GS.cl[id]);ct.forEach(c=>{if(c!==h)pairs.push([h,c])})}
     pairs.forEach(([a,b])=>{const d=govD(a,b);
       L.polyline([[GV.lat[a],GV.lon[a]],[GV.lat[b],GV.lon[b]]],{color:gLineCol(d.min),weight:4,opacity:.75,dashArray:d.est?"5,5":null})
@@ -358,6 +358,12 @@ function gWire(){
     const pt=MAP.latLngToContainerPoint(e.latlng);let best=null,bd=1e9;
     GV.n.forEach((n,i)=>{if(!gVisible(i))return;const q=MAP.latLngToContainerPoint([GV.lat[i],GV.lon[i]]),d=pt.distanceTo(q);if(d<bd){bd=d;best=i}});
     if(best!==null&&bd<30&&best!==src)gDrop(src,best)});
+  const oc=L.control({position:"topright"});
+  oc.onAdd=function(){const d=L.DomUtil.create("div");d.style.cssText="background:rgba(6,40,28,.93);color:#e9f5ee;padding:9px 11px;border-radius:9px;font-size:12.5px;direction:rtl;font-family:Tajawal,sans-serif;line-height:1.7";
+    d.innerHTML="<div style=\"color:#ffd166;font-weight:700\">🧭 عرض المحافظات</div>";
+    ["govLines","govLbl","govNames","govHideNone"].forEach(k=>{const l=$("#"+k).parentElement;l.style.display="block";l.style.cursor="pointer";d.appendChild(l);const br=l.nextSibling;if(br&&br.nodeName==="BR")br.remove()});
+    L.DomEvent.disableClickPropagation(d);return d};
+  oc.addTo(MAP);
   govRestore();
 }
 function color(c){
