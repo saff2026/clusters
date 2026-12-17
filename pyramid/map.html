@@ -18,6 +18,18 @@
    <label><input type="checkbox" id="lyHub" checked> مراكز المناطق</label><br>
    <label><input type="checkbox" id="lyAir" checked> المطارات</label>
   </div>
+  <div class="sec" id="govSec"><h3>🧭 تجميع المحافظات بالمسافة</h3>
+   <p class="lab">نجمع كل محافظات المملكة في مجموعات، بحيث لا يزيد زمن القيادة بين أي محافظتين في المجموعة الواحدة عن الحد الذي تكتبه. الزمن من قوقل مابس، وهو نفس ما استعملناه في البراعم والواعدين.</p>
+   <div class="row" style="display:flex;gap:6px;align-items:center;margin:6px 0">
+    <input type="text" id="govMin" value="90" inputmode="numeric" style="flex:0 0 72px;text-align:center" aria-label="أقصى زمن قيادة بالدقائق">
+    <span class="lab" style="margin:0">دقيقة</span>
+    <button class="chip on" id="govGo" type="button">احسب التجميع</button>
+    <button class="chip" id="govOff" type="button">إخفاء</button>
+   </div>
+   <label><input type="checkbox" id="govHideClubs" checked> إخفاء الأندية أثناء عرض المحافظات</label>
+   <div id="govStat" class="res" style="margin-top:6px">اكتب الزمن واضغط «احسب التجميع».</div>
+   <div id="govList"></div>
+  </div>
   <div class="sec"><h3>نادٍ محدد</h3>
    <select id="clubSel"></select>
    <div id="clubOut" class="res">اختر نادياً من القائمة أو اضغط عليه في الخريطة.</div>
@@ -62,7 +74,76 @@ function initMap(){
   $("#clubSel").innerHTML='<option value="-1">— اختر نادياً —</option>'+list.map(([c,i])=>`<option value="${i}">${TIERN[c[0]]}: ${c[1]} (${c[2]})</option>`).join("");
   $("#clubSel").addEventListener("change",e=>pick(Number(e.target.value)));
   $("#cfgTxt").textContent=COST.pax+" مسافراً، "+COST.thr+" دقيقة";
+  $("#govGo").addEventListener("click",govRun);$("#govOff").addEventListener("click",govOff);
+  $("#govMin").addEventListener("keydown",e=>{if(e.key==="Enter")govRun()});
   draw();
+}
+
+/* ===== تجميع المحافظات بالمسافة (نفس خوارزمية البراعم والواعدين) ===== */
+const GPAL=['#e6194B','#3cb44b','#4363d8','#f58231','#911eb4','#16b2c4','#f032e6','#bf40bf','#9A6324','#800000','#808000','#000075','#2e8b57','#c71585','#1e90ff','#b8860b','#008080','#8b008b','#556b2f','#ff4500','#4682b4','#a0522d','#6a5acd','#d2691e','#008b45','#cd5c5c','#e07b00','#469990'];
+let GV=null,GLAYER=null,GGROUPS=[];
+async function govLoad(){
+  if(GV)return GV;
+  const r=await fetch("govs.json?v=20261217a");if(!r.ok)throw new Error("تعذّر تحميل ملف المحافظات");
+  GV=await r.json();return GV;
+}
+function hav(i,j){const R=6371,d=x=>x*Math.PI/180,a=GV.lat[i],b=GV.lat[j],dlo=d(GV.lon[j]-GV.lon[i]),dla=d(b-a);
+  const h=Math.sin(dla/2)**2+Math.cos(d(a))*Math.cos(d(b))*Math.sin(dlo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function govD(i,j){
+  const k=i<j?i+"|"+j:j+"|"+i,m=GV.m[k];
+  if(m)return{km:m[0],min:m[1],est:false};
+  const road=hav(i,j)*1.3,v=road>=150?100:road>=80?90:road>=30?75:50;
+  return{km:Math.round(road),min:road/v*60,est:true};
+}
+function govFmt(min){let h=Math.floor(min/60),m=Math.round(min%60);if(m===60){h++;m=0}return h?h+"س "+m+"د":m+"د"}
+function govGroups(T){
+  const order=GV.n.map((_,i)=>i).sort((a,b)=>GV.lat[a]-GV.lat[b]||GV.lon[a]-GV.lon[b]),groups=[];
+  order.forEach(c=>{let placed=false;
+    for(const g of groups){if(g.every(o=>govD(c,o).min<=T)){g.push(c);placed=true;break}}
+    if(!placed)groups.push([c])});
+  return groups;
+}
+function govName(g){
+  if(g.length===1)return GV.n[g[0]];
+  const rp={},rc={},avg={};
+  [...g].sort((a,b)=>(GV.pop[GV.n[b]]||0)-(GV.pop[GV.n[a]]||0)).forEach((c,i)=>rp[c]=i);
+  g.forEach(c=>{let s=0,n=0;g.forEach(o=>{if(o!==c){s+=govD(c,o).min;n++}});avg[c]=n?s/n:0});
+  [...g].sort((a,b)=>avg[a]-avg[b]).forEach((c,i)=>rc[c]=i);
+  let best=g[0],bs=1e9;g.forEach(c=>{const sc=rp[c]+rc[c];if(sc<bs||(sc===bs&&(GV.pop[GV.n[c]]||0)>(GV.pop[GV.n[best]]||0))){bs=sc;best=c}});
+  return GV.n[best];
+}
+function govMax(g){let mx=0,est=0;for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){const d=govD(g[i],g[j]);if(d.min>mx)mx=d.min;if(d.est)est++}return{mx,est}}
+function govOff(){
+  if(GLAYER){MAP.removeLayer(GLAYER);GLAYER=null}
+  if(!MAP.hasLayer(LAYER))LAYER.addTo(MAP);
+  $("#govStat").textContent="تم إخفاء المحافظات.";$("#govList").innerHTML="";GGROUPS=[];
+}
+async function govRun(){
+  const st=$("#govStat");
+  try{
+    const raw=$("#govMin").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9]/g,"");const T=parseInt(raw);
+    if(!T||T<=0){st.textContent="⚠ اكتب عدد دقائق صحيحاً.";return}
+    st.textContent="جارٍ الحساب…";await govLoad();
+    const groups=govGroups(T);GGROUPS=groups;
+    if(GLAYER)MAP.removeLayer(GLAYER);GLAYER=L.layerGroup().addTo(MAP);
+    const hide=$("#govHideClubs").checked;if(hide)MAP.removeLayer(LAYER);else if(!MAP.hasLayer(LAYER))LAYER.addTo(MAP);
+    const rows=[];let worst=0,estAll=0,single=0,biggest=0;
+    groups.forEach((g,gi)=>{
+      const col=GPAL[gi%GPAL.length],nm=govName(g),mm=govMax(g);if(mm.mx>worst)worst=mm.mx;estAll+=mm.est;if(g.length===1)single++;if(g.length>biggest)biggest=g.length;
+      g.forEach(i=>{
+        const m=L.circleMarker([GV.lat[i],GV.lon[i]],{radius:6,color:"#06281c",weight:1.2,fillColor:col,fillOpacity:.95,bubblingMouseEvents:false});
+        m.bindTooltip(GV.n[i]+" — مجموعة "+nm,{direction:"top"});m.addTo(GLAYER)});
+      const regs=[...new Set(g.map(i=>GV.reg[i].replace("منطقة ","")))];
+      rows.push({gi,g,col,nm,mm,regs});
+    });
+    rows.sort((a,b)=>b.g.length-a.g.length||a.nm.localeCompare(b.nm,"ar"));
+    $("#govList").innerHTML=rows.map(r=>`<div class="res" data-g="${r.gi}" style="border-right:6px solid ${r.col};cursor:pointer"><b>مجموعة ${r.nm}</b> · ${r.g.length} ${r.g.length===1?"محافظة":"محافظات"}${r.g.length>1?" · أقصى زمن "+govFmt(r.mm.mx):""}<br><small style="color:#9fdcbd">${r.g.map(i=>GV.n[i]).join("، ")}${r.regs.length>1?"<br>تمتد على: "+r.regs.join("، "):""}</small></div>`).join("");
+    $$("#govList [data-g]").forEach(d=>d.addEventListener("click",()=>{const r=rows.find(x=>x.gi===Number(d.dataset.g));
+      const b=L.latLngBounds(r.g.map(i=>[GV.lat[i],GV.lon[i]]));MAP.fitBounds(b.pad(.4),{maxZoom:9})}));
+    const nn=GV.n.length;
+    st.innerHTML=`✓ <b>${groups.length}</b> مجموعة لـ ${nn} محافظة (حد ${T} دقيقة). أقصى زمن فعلي داخل مجموعة: ${govFmt(worst)}. محافظات وحدها: ${single}. أكبر مجموعة: ${biggest}.`+(estAll?`<br><small>داخل المجموعات ${estAll} مسافة تقديرية (خط مستقيم × 1.3) لأن قوقل لم يعطِ زمنها.</small>`:"");
+    window.__gov={T,groups:groups.map(g=>g.map(i=>GV.n[i])),worst,single,est:estAll};
+  }catch(e){st.textContent="⚠ خطأ: "+e.message}
 }
 function color(c){
   const m=$("#colBy").value;
