@@ -56,7 +56,7 @@
     <button class="chip" id="govKGo" type="button">وزّع على هذا العدد</button>
     <button class="chip" id="govUndo" type="button">↩️ تراجع</button>
    </div>
-   <div class="row" style="margin:6px 0"><button class="chip" id="govReg" type="button">📍 وزّع حسب المناطق الإدارية (13 منطقة)</button></div>
+   <div class="row" style="margin:6px 0"><button class="chip" id="govReg" type="button">📍 وزّع حسب المناطق الإدارية (13 منطقة)</button> <button class="chip" id="govOffc" type="button">🏛️ وزّع حسب مكاتب الوزارة (25 مكتباً)</button></div>
    <label><input type="checkbox" id="govHideClubs" checked> إخفاء الأندية أثناء عرض المحافظات</label><br>
    <label><input type="checkbox" id="govLines" checked> خطوط المجموعات (بلون الزمن)</label><br>
    <label><input type="checkbox" id="govLbl" checked> أسماء المجموعات</label><br>
@@ -349,7 +349,7 @@ function gStat(){
   ids.forEach(id=>{const c=GS.cl[id],mm=govMax(c.cities);ng+=c.cities.length;if(mm.mx>worst)worst=mm.mx;est+=mm.est;if(c.cities.length===1)single++;if(c.cities.length>big)big=c.cities.length});
   const groups=ids.map(id=>GS.cl[id].cities.map(i=>GV.n[i]));
   window.__gov={T:GS.T,groups,worst,single,est,excluded:[...GS.ex].map(i=>GV.n[i]),names:ids};
-  gSay("✓ <b>"+ids.length+"</b> مجموعة تضم "+ng+" من "+GV.n.length+" محافظة "+(GS.mode==="region"?"حسب المناطق الإدارية":"("+gOptText(GS.opts,GS.T)+")")+". أقصى زمن فعلي داخل مجموعة: "+govFmt(worst)+". محافظات وحدها: "+single+". أكبر مجموعة: "+big+"."+(GS.ex.size?" مستبعدة: "+GS.ex.size+".":"")+(est?"<br><small>داخل المجموعات "+est+" مسافة تقديرية (خط مستقيم × 1.3) لأن قوقل لم يعطِ زمنها.</small>":""))}
+  gSay("✓ <b>"+ids.length+"</b> مجموعة تضم "+ng+" من "+GV.n.length+" محافظة "+(GS.mode==="region"?"حسب المناطق الإدارية":GS.mode==="office"?"حسب مكاتب الوزارة":"("+gOptText(GS.opts,GS.T)+")")+". أقصى زمن فعلي داخل مجموعة: "+govFmt(worst)+". محافظات وحدها: "+single+". أكبر مجموعة: "+big+"."+(GS.ex.size?" مستبعدة: "+GS.ex.size+".":"")+(est?"<br><small>داخل المجموعات "+est+" مسافة تقديرية (خط مستقيم × 1.3) لأن قوقل لم يعطِ زمنها.</small>":""))}
 function gRender(keepMsg){
   if(!GS)return;
   gRenderMarkers();gRenderLines();gRenderLabels();gRenderList();gRefreshSel();
@@ -382,6 +382,24 @@ async function govRegion(){
     Object.keys(by).forEach(r=>gAddGroup(by[r],r.replace(/^(منطقة|المنطقة) /,""),true));
     gShow();gSave();gRender();
   }catch(e){gSay("⚠ خطأ: "+e.message)}}
+const OFFICES=[["الرياض","الرياض"],["الخرج","الخرج"],["الدوادمي","الدوادمي"],["وادي الدواسر","وادي الدواسر"],["الزلفي","الزلفي"],["شقراء","شقراء"],["المجمعة","المجمعة"],
+ ["مكة المكرمة","مكة المكرمة"],["جدة","جدة"],["الطائف","الطائف"],["القصيم","بريدة"],["الرس","الرس"],["الأحساء","الأحساء"],["القطيف","القطيف"],["الشرقية","الدمام"],["حفر الباطن","حفر الباطن"],
+ ["عسير","أبها"],["حائل","حائل"],["تبوك","تبوك"],["الباحة","الباحة"],["المدينة المنورة","المدينة المنورة"],["جازان","جازان"],["نجران","نجران"],["الجوف","سكاكا"],["الحدود الشمالية","عرعر"]];
+async function govOffices(){
+  try{gSay("جارٍ الحساب…");await govLoad();
+    if(GS)gSnap();const oldEx=GS?GS.ex:new Set();
+    GS=gNewState(0);GS.mode="office";GS.T=null;GS.ex=oldEx;gBuildMarkers();
+    const hubs=OFFICES.map(([nm,hub])=>({nm,i:GV.n.indexOf(hub)}));
+    const bad=hubs.filter(h=>h.i<0);if(bad.length)throw new Error("مدينة المكتب غير موجودة: "+bad.map(h=>h.nm).join("، "));
+    const by={},OVR={"الجبيل":"الشرقية","رأس تنورة":"الشرقية","بقيق":"الشرقية","النعيرية":"حفر الباطن","قرية العليا":"حفر الباطن"};
+    GV.n.forEach((n,i)=>{if(GS.ex.has(i))return;
+      if(OVR[n]){(by[OVR[n]]=by[OVR[n]]||[]).push(i);return}
+      const cand=hubs.filter(h=>GV.reg[h.i]===GV.reg[i]);let best=null,bd=1e9;
+      cand.forEach(h=>{const d=h.i===i?-1:govD(i,h.i).min;if(d<bd){bd=d;best=h}});
+      (by[best.nm]=by[best.nm]||[]).push(i)});
+    hubs.forEach(h=>{if(by[h.nm])gAddGroup(by[h.nm],h.nm,true)});
+    gShow();gSave();gRender();
+  }catch(e){gSay("⚠ خطأ: "+e.message)}}
 async function gMoveBtn(){if(!GS){gSay("اضغط «احسب التجميع» أولاً.");return}
   const c=$("#govCity").value;if(c===""){gSay("اختر محافظة أولاً.");return}const i=Number(c),t=$("#govTgt").value;
   if(t==="__exclude__"){gExclude(i);return}
@@ -412,7 +430,7 @@ function gRenderScn(){
   const cmp=document.getElementById("govCmp");cmp.innerHTML="";
   GSC.list.forEach(e=>{const st=e.id===GSC.cur?(GS?gSer():null):e.state;const d=document.createElement("div");d.className="res";d.style.cssText="cursor:pointer;border-right:6px solid "+(e.id===GSC.cur?"#ffd166":"#2c6a52");
     if(!st){d.innerHTML="<b>"+e.name+"</b> — فارغ (لم يُحسب بعد)"}
-    else{const m=gMetrics(st),o=st.opts||{};d.innerHTML="<b>"+e.name+"</b> — "+m.cnt+" مجموعة · أقصى زمن "+govFmt(m.worst)+" · وحدها "+m.single+" · أكبر مجموعة "+m.big+"<br><small style=\"color:#9fdcbd\">"+(st.mode==="region"?"حسب المناطق الإدارية":gOptText(o,st.T))+(st.ex&&st.ex.length?" · مستبعدة "+st.ex.length:"")+"</small>"}
+    else{const m=gMetrics(st),o=st.opts||{};d.innerHTML="<b>"+e.name+"</b> — "+m.cnt+" مجموعة · أقصى زمن "+govFmt(m.worst)+" · وحدها "+m.single+" · أكبر مجموعة "+m.big+"<br><small style=\"color:#9fdcbd\">"+(st.mode==="region"?"حسب المناطق الإدارية":st.mode==="office"?"حسب مكاتب الوزارة":gOptText(o,st.T))+(st.ex&&st.ex.length?" · مستبعدة "+st.ex.length:"")+"</small>"}
     d.onclick=()=>gSwitch(e.id);cmp.appendChild(d)});
   gRenderDiff()}
 function gRenderDiff(){const el=document.getElementById("govDiff");if(!el)return;
@@ -471,8 +489,8 @@ function gWire(){
   $("#govKGo").addEventListener("click",async()=>{await govLoad();if(!GS){GS=gNewState(gParseT()||90);gBuildMarkers();gSetGroups(govGroups(GS.T));gShow()}
     const K=parseInt($("#govK").value);if(!K){gSay("⚠ اكتب عدد المجموعات المطلوب.");return}gOptK(K)});
   $("#govUndo").addEventListener("click",gUndo);
-  ["govRule","govSeed","govSame"].forEach(k=>$("#"+k).addEventListener("change",()=>{gUnit();if(GS&&GON&&GS.mode!=="region")govRun()}));
-  $("#govCap").addEventListener("change",()=>{if(GS&&GON&&GS.mode!=="region")govRun()});$("#govReg").addEventListener("click",govRegion);
+  ["govRule","govSeed","govSame"].forEach(k=>$("#"+k).addEventListener("change",()=>{gUnit();if(GS&&GON&&!GS.mode)govRun()}));
+  $("#govCap").addEventListener("change",()=>{if(GS&&GON&&!GS.mode)govRun()});$("#govReg").addEventListener("click",govRegion);$("#govOffc").addEventListener("click",govOffices);
   $("#govMove").addEventListener("click",gMoveBtn);
   $("#govCity").addEventListener("change",()=>{const c=$("#govCity").value;if(c!==""&&GS&&GS.pt[c])$("#govTgt").value=GS.pt[c]});
   ["govLines","govLbl","govNames","govHideNone"].forEach(k=>$("#"+k).addEventListener("change",()=>{if(GS&&GON)gRender(false)}));
