@@ -1,0 +1,209 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مصمّم الهرم — هرم الدوريات</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261221">
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:1000px){.lay{grid-template-columns:1fr}.sum{position:static!important}}
+.sum{position:sticky;top:10px;background:var(--surface);border:2px solid var(--brand);border-radius:14px;padding:14px}
+.sum h3{margin:0 0 8px;font-size:17px;color:var(--brand)}
+.sum ol{margin:0;padding:0;list-style:none;font-size:13.5px}
+.sum li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;justify-content:space-between}
+.sum li:last-child{border-bottom:0}
+.sum li span{color:var(--muted);flex:none}
+.sum li b{text-align:left;font-weight:600}
+.sum .tot{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sum .tot div{background:var(--brand-soft);border-radius:9px;padding:8px;text-align:center}
+.sum .tot b{display:block;font-size:20px;color:var(--brand);line-height:1.2}
+.sum .tot span{font-size:12px;color:var(--muted)}
+.sum .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.q{margin:26px 0 8px}
+.q h2{font-size:21px}
+.q .code{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:6px;padding:0 8px;font-size:12px;font-weight:700;margin-inline-end:8px}
+.opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}
+label.opt{display:block;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;position:relative}
+label.opt:hover{border-color:#2f9b6c}
+label.opt.on{border-color:var(--brand);background:#0f4a35;box-shadow:0 0 0 3px #ffd16633}
+label.opt input{position:absolute;opacity:0;pointer-events:none}
+label.opt:focus-within{outline:3px solid var(--part);outline-offset:2px}
+.on-mark{display:none;position:absolute;top:10px;left:10px;background:var(--brand);color:#06281c;border-radius:50%;width:24px;height:24px;font-weight:800;text-align:center;line-height:24px}
+label.opt.on .on-mark{display:block}
+.on-mark:before{content:"✓"}
+.oname{font-weight:800;font-size:16.5px;margin:0 0 8px;padding-inline-start:30px}
+.figs{display:grid;gap:6px;margin:0 0 10px}
+.fig{background:var(--brand-soft);border-radius:9px;padding:6px 10px}
+.fig span{display:block;font-size:12px;color:var(--muted)}
+.fig b{font-size:17px;color:var(--brand)}
+.fig small{font-size:11.5px;color:var(--muted);margin-inline-start:6px}
+.fig.pr b{color:#9be8c2}
+.row{padding:7px 0;border-top:1px dashed #1c6b49;font-size:13.5px}
+.row .ct{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:2px}
+.row .ct .pri{font-size:10.5px;border:1px solid #2f9b6c;border-radius:5px;padding:0 5px}
+.rt-n{background:#2a3f37;color:#b9cfc4}
+.grp{font-size:12.5px;color:var(--muted);border-top:1px dashed #1c6b49;padding-top:6px;margin-top:2px}
+.grp div{padding:1px 0}
+.na{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:16px;color:var(--muted)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin:6px 0 0;align-items:center}
+.intro .card p{margin:4px 0}
+.btn2{font:inherit;background:transparent;color:var(--brand);border:1px solid var(--brand);border-radius:7px;padding:5px 12px;cursor:pointer}
+.btn2.main{background:var(--brand);color:#06281c;font-weight:700}
+.tbl2{font-size:13px}
+.tbl2 td,.tbl2 th{padding:5px 8px}
+</style>
+</head><body>
+<header class="top"><div class="hd"><div class="wrap"><h1>🧩 مصمّم الهرم</h1><p>اختر خياراً في كل سؤال، وشاهد المسافات وتكاليف الطيران لتصميمك</p></div></div><nav class="tabs" id="tabs" aria-label="صفحات الموقع"></nav></header>
+<main class="wrap">
+<div class="intro"><div class="card">
+<p><b>طريقة الاستخدام:</b> كل سؤال تحته خيارات. اضغط على الخيار الذي تريده (يُحاط بإطار أصفر). ما تختاره يظهر في الصندوق الجانبي «تصميمك»، وتتغيّر الأرقام في الأسئلة التالية بحسب اختيارك (مثلاً عدد المقاعد وعدد مباريات الملحق يتبع عدد المجموعات الذي اخترته).</p>
+<p class="note">الخيار الذي عليه وسم «موصى به» هو توصية الشرائح. التقييمات (عالٍ / متوسط / منخفض) هي تقييمات الشرائح نفسها؛ وما كان محسوباً هنا بالقواعد يُذكر في ملاحظة السؤال. الطيران: تذاكر ذهاب وإياب لـ30 شخصاً في 15 رحلة خارجية للنادي في الموسم، وتُحسب الرحلة طيراناً إذا كانت بالسيارة ساعتين فأكثر وكان مطارا الطرفين مختلفين.</p>
+<div class="btns" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn2 main" id="resetRec">↺ رجوع إلى الموصى به</button><button class="btn2" id="copyLink">🔗 نسخ رابط تصميمي</button><span class="note" id="copyMsg"></span></div>
+</div></div>
+<div class="lay"><div id="qs"></div><aside class="sum" id="sum" aria-live="polite"></aside></div>
+</main>
+<script>window.PAGE="designer"</script>
+<script src="app.js?v=20261221"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const fm=n=>Number(n).toLocaleString("en");
+const RL={H:"عالٍ",M:"متوسط",L:"منخفض",N:"لا ينطبق"},RC={H:"rt-g",M:"rt-a",L:"rt-r",N:"rt-n"};
+const PL={H:"أولوية عالية",M:"أولوية متوسطة",L:"أولوية منخفضة"};
+let DD=null,SEL={};
+const chip=r=>`<span class="rt ${RC[r]}"><i></i>${RL[r]}</span>`;
+const fig=(l,v,s,cls)=>`<div class="fig ${cls||""}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:""}</div>`;
+const flv=a=>`≈ ${fm(a[1])} ألف ريال`,flr=a=>`(${fm(a[0])}–${fm(a[2])} ألف)`;
+const Q=id=>DD.questions.find(q=>q.id===id);
+
+/* ---- structure of the chosen Q2 ---- */
+function struct(){const o=Q("q2").opts[SEL.q2];const g=o.groups;
+  return g?{g3:g[0],g4:g[1],g5:g[2],total:o.total,key:["","admin","travel","mos"][SEL.q2],name:o.name}:{g3:0,g4:0,g5:0,total:151,key:null,name:o.name};}
+
+/* ---- Q5 AFL (dynamic) ---- */
+function dynQ5(){const q=Q("q5"),S=struct(),add=S.total-q.existing,R=q.ratings;
+  const pct=(add/q.afl*100).toFixed(1);
+  const cur=!S.key;
+  const t1=cur?["لا حاجة لأندية إضافية في الهيكل الحالي","لا حاجة لأندية إضافية في الهيكل الحالي"]:
+    [`يتوفر ${q.existing} ناديًا من ${S.total} المطلوبة فقط، فيبقى ${add} مقعدًا شاغرًا`,`النقص (${add} ناديًا) يُسدّ بدمج ${pct.replace(".0","")}٪ من أندية الهواة (${fm(q.afl)})`];
+  const r1=cur?["H","H"]:["L","H"];
+  const t2=cur?["لا ينطبق على الهيكل الحالي","لا ينطبق على الهيكل الحالي"]:
+    [S.key==="admin"?"منطقة واحدة فقط من 13 فيها أندية كافية لدوري من 16 فريقاً في T5":`لا تكفي الأندية الحالية لتكوين ${S.g5} دوريًا من 16 فريقاً في T5`,
+     `يمكن تكوين ${S.g5} دوريًا من 16 فريقاً في T5، بـ30 مباراة لكل نادٍ`];
+  const r2=cur?["N","N"]:["L","H"];
+  const t3=["لا مسار للصعود من الهواة إلى الهرم","صعود من الهواة إلى الدرجة الرابعة حسب الاستحقاق"];
+  const t4=["أندية الدرجة الرابعة لا تواجه خطر الهبوط إلى الهواة","قد تفقد أندية الدرجة الرابعة مكانها بالهبوط إلى الهواة"];
+  const t5=["لا متطلبات تشغيلية إضافية",cur?"تنسيق الصعود والهبوط مع الهواة":`استقبال ${add} ناديًا من الهواة وتقييم أهليتها وتنسيق الصعود والهبوط معها`];
+  const r5=["H",cur?"M":"L"];
+  return q.names.map((n,i)=>({name:n,figs:[fig("أندية إضافية مطلوبة",cur?"0":fm(add),i?`${pct.replace(".0","")}٪ من أندية الهواة`:"تبقى شاغرة")],
+    rows:[{t:t1[i],r:r1[i]},{t:t2[i],r:r2[i]},{t:t3[i],r:R[i][2]},{t:t4[i],r:R[i][3]},{t:t5[i],r:r5[i]}]}));}
+
+/* ---- Q6 B teams (dynamic prices) ---- */
+function dynQ6(){const q=Q("q6"),S=struct(),R=q.ratings;
+  const costs=[null,S.key?DD.T5[S.key].fl:null,Q("q3").opts[SEL.q3].fl4,Q("q4").opts[SEL.q4].fl3];
+  return q.names.map((n,i)=>{const tx=q.texts[i];const c=costs[i];
+    let last,figs;
+    if(i===0){last="لا سفر إضافي";figs=[fig("تكلفة الطيران","لا شيء","","pr")];}
+    else if(!c){last="غير محسوبة (الهيكل الحالي)";figs=[fig("تكلفة الطيران لفريق (ب)","غير محسوبة","","pr")];}
+    else{last=`${flv(c)} لكل فريق (ب) في الموسم`;figs=[fig("طيران فريق (ب) في الموسم",flv(c),flr(c),"pr")];}
+    return {name:n,figs,rows:[{t:tx[0],r:R[i][0]},{t:tx[1],r:R[i][1]},{t:tx[2],r:R[i][2]},{t:last,r:R[i][3]}]};});}
+
+/* ---- Q7 slots ---- */
+function slotsOf(i,S){const{g3,g4,g5}=S;return [[4,4,4,4],[g3,g4,g5,g5],[2*g3,g4,g5,g5]][i];}
+function dynQ7(){const q=Q("q7"),S=struct();if(!S.key)return null;
+  const sz=[18,16*S.g3,16*S.g4,16*S.g5],low=[S.g3,S.g4,S.g5,S.g5];
+  return q.names.map((n,i)=>{const s=slotsOf(i,S);
+    const bad=s.filter((x,k)=>x%low[k]!==0).length;
+    const sh=[s[0]/sz[0],s[0]/sz[1],s[1]/sz[1],s[1]/sz[2],s[2]/sz[2],s[2]/sz[3]].map(x=>x*100);
+    const mn=Math.min(...sh),mx=Math.max(...sh);
+    const dev=Math.max(6-mn,mx-20,0);
+    const acc=Math.min(s[2],S.g5)/S.g5;
+    const r1=bad===0?"H":bad===1?"M":"L",r2=acc>=.9?"H":acc>=.5?"M":"L",r3=dev<.5?"H":dev<=3?"M":"L";
+    const t1=bad===0?`${s.join(" / ")} مقعدًا تُقسم بالتساوي على المجموعات، فتبقى كل مجموعة 16 ناديًا`:`مقاعد ${bad} من 4 حدود بين الدرجات لا تتقسّم بالتساوي على المجموعات، فيختلّ حجم المجموعات`;
+    const t2=acc>=.9?`كل المناطق (${S.g5}) ترسل ناديًا للأعلى من T5 ومن الهواة كل موسم`:`${Math.min(s[2],S.g5)} فقط من ${S.g5} مجموعات تُرسل ناديًا للأعلى من T5 كل موسم`;
+    const t3=`${mn.toFixed(0)}–${mx.toFixed(0)}٪ من الأندية في كل درجة`+(dev<.5?"، ضمن المعيار 6–20٪":mn<6&&mx>20?"، خارج المعيار 6–20٪ من الجهتين":mn<6?"، دون المعيار 6–20٪":"، فوق المعيار 6–20٪");
+    return {name:n,figs:[fig("المقاعد بين الدرجات (T3→T2 / T4→T3 / T5→T4 / الهواة→T5)",s.join(" / "),`مجموع ${s.reduce((a,b)=>a+b,0)}`)],slots:s,
+      rows:[{t:t1,r:r1},{t:t2,r:r2},{t:t3,r:r3}]};});}
+
+/* ---- Q8 mechanism ---- */
+const lvl=n=>n===0?"H":n<=20?"M":"L";
+function dynQ8(){const q=Q("q8"),S=struct();if(!S.key)return null;
+  const s=dynQ7()[SEL.q7].slots,P=s.reduce((a,b)=>a+b,0),F=s[2];
+  const m=[0,3*P,F];
+  const dir=[1,0,(P-F)/P];
+  const t1=[`ترتيب الدوري يحسم الترقيات كلها (${P})، فالاستحقاق عالٍ`,`الملحق يحسم الترقيات كلها (${P})، وقد يخسر بطل الدوري فيكون الاستحقاق متوسطاً`,`ترتيب الدوري يحسم ${P-F} ترقية، و${F} تُحسم بنهائي بين أول فريقين في كل دوري T5`];
+  const t2=["سباق الترقي بلا مباريات فاصلة، فالقيمة متوسطة",`ملحق في كل مجموعة (${P} مجموعة) فالقيمة عالية`,`${F} نهائيات في T5 فالقيمة عالية`];
+  const t3=["لا مباريات إضافية",`${m[1]} مباراة إضافية: نصفا نهائي ونهائي لكل ترقية`,`${m[2]} مباراة إضافية: نهائي واحد لكل ترقية في T5`];
+  const r1=["H","M",dir[2]>=.5?"H":"M"],r2=["M","H","H"];
+  return q.names.map((n,i)=>({name:n,figs:[fig("مباريات إضافية في الموسم",fm(m[i]),i?"للملحق":"لا شيء")],
+    rows:[{t:t1[i],r:r1[i]},{t:t2[i],r:r2[i]},{t:t3[i],r:lvl(m[i])}]}));}
+
+/* ---- options of each question ---- */
+function optsOf(id){
+  const q=Q(id);
+  if(id==="q5")return dynQ5();if(id==="q6")return dynQ6();if(id==="q7")return dynQ7();if(id==="q8")return dynQ8();
+  return q.opts.map(o=>({name:o.name,figs:(o.figs||[]).map(f=>fig(f.l,f.v,f.s,/الطيران/.test(f.l)?"pr":"")),rows:o.rows,groups:id==="q2"&&o.groups?[`T3: ${o.groups[0]} مجموعات`,`T4: ${o.groups[1]} مجموعات`,`T5: ${o.groups[2]} مجموعة (16 ناديًا لكل مجموعة)`]:o.groups}));
+}
+function fixedRec(){return DD.questions.map(q=>q.rec);}
+
+/* ---- render ---- */
+function render(){
+  const S=struct();
+  let h="";
+  DD.questions.forEach((q,qi)=>{
+    const os=optsOf(q.id);
+    h+=`<div class="q"><h2><span class="code"><bdi>${q.code}</bdi></span>${qi+1}) ${q.title}</h2>${q.note?`<p class="note">${q.note}</p>`:""}</div>`;
+    if(!os){h+=`<div class="na">هذا السؤال لا ينطبق على الهيكل «${S.name}» لأنه لا يحوي دوريات إقليمية في T5. اختر هيكلاً آخر في السؤال الثاني.</div>`;return;}
+    h+=`<div class="opts" role="radiogroup" aria-label="${q.title}">`;
+    os.forEach((o,i)=>{
+      const on=SEL[q.id]===i;
+      const crit=q.crit;
+      h+=`<label class="opt${on?" on":""}"><input type="radio" name="${q.id}" value="${i}"${on?" checked":""}><span class="on-mark"></span>
+        <div class="oname">${o.name}${q.rec===i?'<span class="tag">موصى به</span>':""}</div>
+        ${o.figs&&o.figs.length?`<div class="figs">${o.figs.join("")}</div>`:""}
+        ${o.rows.map((r,c)=>`<div class="row"><div class="ct">${crit[c].t}<span class="pri">${PL[q.prio[c]]}</span></div>${chip(r.r)} ${r.t}</div>`).join("")}
+        ${o.groups&&o.groups.length?`<div class="grp"><b>المجموعات:</b>${o.groups.map((g,k)=>`<div>${k+1}) ${g}</div>`).join("")}</div>`:""}
+      </label>`;});
+    h+=`</div>`;
+    if(q.others)h+=`<details><summary>تقسيمات أخرى لـ T3 (للاطلاع فقط، ليست ضمن خيارات الشريحة)</summary><div class="scroll" style="margin-top:8px"><table class="tbl2"><thead><tr><th>المجموعة الأولى</th><th>المجموعة الثانية</th><th class="n">السفر السنوي (كم)</th><th class="n">أقصى مسافة (كم)</th><th class="n">نسبة السكان</th><th class="n">الطيران (ألف ريال)</th></tr></thead><tbody>${q.others.map(x=>`<tr><td>${x.a}</td><td>${x.b}</td><td class="n">${fm(x.km)}</td><td class="n">${fm(Math.round(x.maxKm))}</td><td class="n">${x.ratio}</td><td class="n">≈ ${x.fl[1]} (${x.fl[0]}–${x.fl[2]})</td></tr>`).join("")}</tbody></table></div></details>`;
+  });
+  $("#qs").innerHTML=h;
+  $("#qs").querySelectorAll("input[type=radio]").forEach(inp=>inp.addEventListener("change",()=>{SEL[inp.name]=+inp.value;saveHash();render();}));
+  summary();
+}
+
+function summary(){
+  const S=struct();let cnt={H:0,M:0,L:0};
+  let li="";
+  DD.questions.forEach((q,qi)=>{const os=optsOf(q.id);
+    if(!os){li+=`<li><span>${qi+1}) <bdi>${q.code}</bdi></span><b>لا ينطبق</b></li>`;return;}
+    const o=os[SEL[q.id]];o.rows.forEach(r=>{if(cnt[r.r]!==undefined)cnt[r.r]++;});
+    li+=`<li><span>${qi+1}) <bdi>${q.code}</bdi></span><b>${o.name}</b></li>`;});
+  const q3=Q("q3").opts[SEL.q3],q4=Q("q4").opts[SEL.q4],t5=S.key?DD.T5[S.key]:null;
+  const nb=optsOf("q6")[SEL.q6];
+  const tot=`<div class="tot"><div><b>${fm(S.total)}</b><span>ناديًا في الهرم${S.key?` (${S.g3+S.g4+S.g5} مجموعة)`:""}</span></div>
+   <div><b>${cnt.H} / ${cnt.M} / ${cnt.L}</b><span>تقييمات عالٍ / متوسط / منخفض</span></div>
+   <div><b>${t5?flv(t5.fl).replace("≈ ",""):"—"}</b><span>طيران نادٍ في T5 / موسم</span></div>
+   <div><b>${flv(q3.fl4).replace("≈ ","")}</b><span>طيران نادٍ في T4 / موسم</span></div>
+   <div><b>${flv(q4.fl3).replace("≈ ","")}</b><span>طيران نادٍ في T3 / موسم</span></div>
+   <div><b>${nb.figs[0].match(/<b>(.*?)<\/b>/)[1].replace("≈ ","")}</b><span>طيران فريق (ب) في الموسم</span></div></div>`;
+  $("#sum").innerHTML=`<h3>تصميمك</h3><ol>${li}</ol>${tot}<p class="note" style="margin-top:10px">كل أرقام الطيران بالريال للموسم الواحد (متوسط، ويوجد نطاق أدنى وأعلى في بطاقات الخيارات).</p>`;
+}
+
+function saveHash(){location.hash=Object.entries(SEL).map(([k,v])=>k+"="+v).join("&");}
+function loadHash(){const h=location.hash.replace(/^#/,"");if(!h)return;h.split("&").forEach(p=>{const[k,v]=p.split("=");if(k in SEL&&/^\d+$/.test(v))SEL[k]=+v;});}
+
+fetch("designer.json?v=20261221",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+  DD=d;
+  // attach computed T4/T3 flights for the B-team question
+  Q("q3").opts.forEach((o,i)=>o.fl4=d.fl4[i]);
+  Q("q4").opts.forEach((o,i)=>o.fl3=d.fl3[i]);
+  d.questions.forEach(q=>SEL[q.id]=q.rec);
+  loadHash();
+  // Q8 depends on Q7 slots; clamp invalid selections
+  render();
+  $("#resetRec").addEventListener("click",()=>{DD.questions.forEach(q=>SEL[q.id]=q.rec);history.replaceState(null,"",location.pathname);render();});
+  $("#copyLink").addEventListener("click",()=>{saveHash();const m=$("#copyMsg");(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>m.textContent="تم نسخ الرابط ✓",()=>m.textContent="انسخ الرابط من شريط العنوان");});
+}).catch(e=>{$("#qs").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>';});
+})();
+</script>
+</body></html>

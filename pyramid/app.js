@@ -1,5 +1,5 @@
 "use strict";
-const PAGES=[["index", "الرئيسية"], ["map", "الخريطة"], ["clubcost", "تكلفة كل نادٍ"], ["regions", "المناطق"], ["clubs", "الأندية"], ["distance", "مسافة بين مدينتين"]];
+const PAGES=[["index", "الرئيسية"], ["map", "الخريطة"], ["clubcost", "تكلفة كل نادٍ"], ["regions", "المناطق"], ["clubs", "الأندية"], ["distance", "مسافة بين مدينتين"], ["designer", "مصمّم الهرم"]];
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const fmt=(v,d=0)=>v==null||!isFinite(v)?"—":Number(v).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
