@@ -50,6 +50,30 @@ label.opt.on .on-mark{display:block}
 .btn2.main{background:var(--brand);color:#06281c;font-weight:700}
 .tbl2{font-size:13px}
 .tbl2 td,.tbl2 th{padding:5px 8px}
+
+/* ---- white theme ---- */
+:root{--bg:#fff;--surface:#fff;--ink:#14231c;--muted:#5b6c63;--line:#cfe0d6;--brand:#006C35;--brand-ink:#fff;--brand-soft:#eef6f1;--btn:#006C35;--good:#0a7a43;--part:#8a5a00;--weak:#b3261e;--good-bg:#e2f4ea;--part-bg:#fbefcf;--weak-bg:#fbe4e2;color-scheme:light}
+body{background:#fff!important;color:var(--ink)}
+header.top{background:#fff;border-bottom:1px solid #cfe0d6}
+nav.tabs{background:#f3f8f5}
+nav.tabs a{background:#fff;color:#0b3d2e;border-color:#b8d6c4}
+nav.tabs a:hover{background:#e2f4ea}
+nav.tabs a[aria-current="page"]{background:#006C35;color:#fff;border-color:#006C35}
+.card,.tile,details,.scroll{box-shadow:0 2px 8px #0000000f}
+label.opt{box-shadow:0 2px 8px #0000000d}
+label.opt.on{background:#f1faf5;border-color:#006C35;box-shadow:0 0 0 3px #006C3533}
+.on-mark{background:#006C35;color:#fff}
+.fig.pr b{color:#8a5a00}
+.row,.grp{border-top-color:#d6e5dc}
+.rt-n{background:#e8eeea;color:#5b6c63}
+.sum{border-color:#006C35;box-shadow:0 4px 14px #0000001a}
+.sum h3{color:#006C35}
+.sum .tot b{color:#006C35}
+.btn2.main{background:#006C35;color:#fff}.btn2{color:#006C35;border-color:#006C35}
+.tag{background:#fbefcf;color:#8a5a00}
+.nins{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.nin{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:2px}
+.nin input,.nin select{font:inherit;color:var(--ink);background:#fff;border:1px solid #9cc4ad;border-radius:7px;padding:5px 8px;width:100%}
 </style>
 </head><body>
 <header class="top"><div class="hd"><div class="wrap"><h1>🧩 مصمّم الهرم</h1><p>اختر خياراً في كل سؤال، وشاهد المسافات وتكاليف الطيران لتصميمك</p></div></div><nav class="tabs" id="tabs" aria-label="صفحات الموقع"></nav></header>
@@ -69,20 +93,22 @@ const $=s=>document.querySelector(s);
 const fm=n=>Number(n).toLocaleString("en");
 const RL={H:"عالٍ",M:"متوسط",L:"منخفض",N:"لا ينطبق"},RC={H:"rt-g",M:"rt-a",L:"rt-r",N:"rt-n"};
 const PL={H:"أولوية عالية",M:"أولوية متوسطة",L:"أولوية منخفضة"};
-let DD=null,SEL={};
+let DD=null,SEL={c2:[2,5,13],c7:[2,5,13,13],c8:[0,0,13,0],f8:1};
 const chip=r=>`<span class="rt ${RC[r]}"><i></i>${RL[r]}</span>`;
 const fig=(l,v,s,cls)=>`<div class="fig ${cls||""}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:""}</div>`;
 const flv=a=>`≈ ${fm(a[1])} ألف ريال`,flr=a=>`(${fm(a[0])}–${fm(a[2])} ألف)`;
 const Q=id=>DD.questions.find(q=>q.id===id);
 
 /* ---- structure of the chosen Q2 ---- */
-function struct(){const o=Q("q2").opts[SEL.q2];const g=o.groups;
-  return g?{g3:g[0],g4:g[1],g5:g[2],total:o.total,key:["","admin","travel","mos"][SEL.q2],name:o.name}:{g3:0,g4:0,g5:0,total:151,key:null,name:o.name};}
-
+function struct(){const o=Q("q2").opts[SEL.q2];
+  if(o.custom){const g=SEL.c2;return{g3:g[0],g4:g[1],g5:g[2],total:18+16*(g[0]+g[1]+g[2]),key:null,cur:false,custom:true,name:o.name};}
+  const g=o.groups;
+  return g?{g3:g[0],g4:g[1],g5:g[2],total:o.total,key:["","admin","travel","mos"][SEL.q2],cur:false,name:o.name}:{g3:0,g4:0,g5:0,total:151,key:null,cur:true,name:o.name};}
+const numIn=(c,i,v,min,max,lbl)=>`<label class="nin"><span>${lbl}</span><input type="number" data-c="${c}" data-i="${i}" value="${v}" min="${min}" max="${max}" step="1" inputmode="numeric"></label>`;
 /* ---- Q5 AFL (dynamic) ---- */
 function dynQ5(){const q=Q("q5"),S=struct(),add=S.total-q.existing,R=q.ratings;
   const pct=(add/q.afl*100).toFixed(1);
-  const cur=!S.key;
+  const cur=S.cur;
   const t1=cur?["لا حاجة لأندية إضافية في الهيكل الحالي","لا حاجة لأندية إضافية في الهيكل الحالي"]:
     [`يتوفر ${q.existing} ناديًا من ${S.total} المطلوبة فقط، فيبقى ${add} مقعدًا شاغرًا`,`النقص (${add} ناديًا) يُسدّ بدمج ${pct.replace(".0","")}٪ من أندية الهواة (${fm(q.afl)})`];
   const r1=cur?["H","H"]:["L","H"];
@@ -103,13 +129,13 @@ function dynQ6(){const q=Q("q6"),S=struct(),R=q.ratings;
   return q.names.map((n,i)=>{const tx=q.texts[i];const c=costs[i];
     let last,figs;
     if(i===0){last="لا سفر إضافي";figs=[fig("تكلفة الطيران","لا شيء","","pr")];}
-    else if(!c){last="غير محسوبة (الهيكل الحالي)";figs=[fig("تكلفة الطيران لفريق (ب)","غير محسوبة","","pr")];}
+    else if(!c){last="غير محسوبة لهذا الهيكل";figs=[fig("تكلفة الطيران لفريق (ب)","غير محسوبة","","pr")];}
     else{last=`${flv(c)} لكل فريق (ب) في الموسم`;figs=[fig("طيران فريق (ب) في الموسم",flv(c),flr(c),"pr")];}
     return {name:n,figs,rows:[{t:tx[0],r:R[i][0]},{t:tx[1],r:R[i][1]},{t:tx[2],r:R[i][2]},{t:last,r:R[i][3]}]};});}
 
 /* ---- Q7 slots ---- */
-function slotsOf(i,S){const{g3,g4,g5}=S;return [[4,4,4,4],[g3,g4,g5,g5],[2*g3,g4,g5,g5]][i];}
-function dynQ7(){const q=Q("q7"),S=struct();if(!S.key)return null;
+function slotsOf(i,S){const{g3,g4,g5}=S;return [[4,4,4,4],[g3,g4,g5,g5],[2*g3,g4,g5,g5],SEL.c7.slice()][i];}
+function dynQ7(){const q=Q("q7"),S=struct();if(S.cur)return null;
   const sz=[18,16*S.g3,16*S.g4,16*S.g5],low=[S.g3,S.g4,S.g5,S.g5];
   return q.names.map((n,i)=>{const s=slotsOf(i,S);
     const bad=s.filter((x,k)=>x%low[k]!==0).length;
@@ -121,27 +147,30 @@ function dynQ7(){const q=Q("q7"),S=struct();if(!S.key)return null;
     const t1=bad===0?`${s.join(" / ")} مقعدًا تُقسم بالتساوي على المجموعات، فتبقى كل مجموعة 16 ناديًا`:`مقاعد ${bad} من 4 حدود بين الدرجات لا تتقسّم بالتساوي على المجموعات، فيختلّ حجم المجموعات`;
     const t2=acc>=.9?`كل المناطق (${S.g5}) ترسل ناديًا للأعلى من T5 ومن الهواة كل موسم`:`${Math.min(s[2],S.g5)} فقط من ${S.g5} مجموعات تُرسل ناديًا للأعلى من T5 كل موسم`;
     const t3=`${mn.toFixed(0)}–${mx.toFixed(0)}٪ من الأندية في كل درجة`+(dev<.5?"، ضمن المعيار 6–20٪":mn<6&&mx>20?"، خارج المعيار 6–20٪ من الجهتين":mn<6?"، دون المعيار 6–20٪":"، فوق المعيار 6–20٪");
-    return {name:n,figs:[fig("المقاعد بين الدرجات (T3→T2 / T4→T3 / T5→T4 / الهواة→T5)",s.join(" / "),`مجموع ${s.reduce((a,b)=>a+b,0)}`)],slots:s,
+    return {name:n,figs:[fig("المقاعد بين الدرجات (T3→T2 / T4→T3 / T5→T4 / الهواة→T5)",s.join(" / "),`مجموع ${s.reduce((a,b)=>a+b,0)}`)],slots:s,extra:i===3?`<div class="nins">${["T3→T2","T4→T3","T5→T4","الهواة→T5"].map((l,k)=>numIn("c7",k,SEL.c7[k],0,200,l)).join("")}</div><p class="note">اكتب عدد الأندية الصاعدة (وبالمثل الهابطة) عند كل حدّ.</p>`:"",
       rows:[{t:t1,r:r1},{t:t2,r:r2},{t:t3,r:r3}]};});}
 
 /* ---- Q8 mechanism ---- */
 const lvl=n=>n===0?"H":n<=20?"M":"L";
-function dynQ8(){const q=Q("q8"),S=struct();if(!S.key)return null;
+function dynQ8(){const q=Q("q8"),S=struct();if(S.cur)return null;
   const s=dynQ7()[SEL.q7].slots,P=s.reduce((a,b)=>a+b,0),F=s[2];
-  const m=[0,3*P,F];
-  const dir=[1,0,(P-F)/P];
-  const t1=[`ترتيب الدوري يحسم الترقيات كلها (${P})، فالاستحقاق عالٍ`,`الملحق يحسم الترقيات كلها (${P})، وقد يخسر بطل الدوري فيكون الاستحقاق متوسطاً`,`ترتيب الدوري يحسم ${P-F} ترقية، و${F} تُحسم بنهائي بين أول فريقين في كل دوري T5`];
-  const t2=["سباق الترقي بلا مباريات فاصلة، فالقيمة متوسطة",`ملحق في كل مجموعة (${P} مجموعة) فالقيمة عالية`,`${F} نهائيات في T5 فالقيمة عالية`];
-  const t3=["لا مباريات إضافية",`${m[1]} مباراة إضافية: نصفا نهائي ونهائي لكل ترقية`,`${m[2]} مباراة إضافية: نهائي واحد لكل ترقية في T5`];
-  const r1=["H","M",dir[2]>=.5?"H":"M"],r2=["M","H","H"];
-  return q.names.map((n,i)=>({name:n,figs:[fig("مباريات إضافية في الموسم",fm(m[i]),i?"للملحق":"لا شيء")],
+  const pc=SEL.c8.map((x,k)=>Math.min(x,s[k]));const sp=pc.reduce((a,b)=>a+b,0),f=SEL.f8;
+  const m=[0,3*P,F,sp*f];
+  const dir=[1,0,(P-F)/P,P?(P-sp)/P:1];
+  const t1=[`ترتيب الدوري يحسم الترقيات كلها (${P})، فالاستحقاق عالٍ`,`الملحق يحسم الترقيات كلها (${P})، وقد يخسر بطل الدوري فيكون الاستحقاق متوسطاً`,`ترتيب الدوري يحسم ${P-F} ترقية، و${F} تُحسم بنهائي بين أول فريقين في كل دوري T5`,`${P-sp} من ${P} ترقية مباشرة بترتيب الدوري، و${sp} عبر ملحق`];
+  const t2=["سباق الترقي بلا مباريات فاصلة، فالقيمة متوسطة",`ملحق في كل مجموعة (${P} مجموعة) فالقيمة عالية`,`${F} نهائيات في T5 فالقيمة عالية`,sp?`${sp} ملحقاً فالقيمة عالية`:"بلا مباريات فاصلة، فالقيمة متوسطة"];
+  const t3=["لا مباريات إضافية",`${m[1]} مباراة إضافية: نصفا نهائي ونهائي لكل ترقية`,`${m[2]} مباراة إضافية: نهائي واحد لكل ترقية في T5`,`${m[3]} مباراة إضافية (${f===1?"نهائي واحد":"نصفا نهائي ونهائي"} لكل ترقية بملحق)`];
+  const r1=["H","M",dir[2]>=.5?"H":"M",dir[3]>=.5?"H":"M"],r2=["M","H","H",sp?"H":"M"];
+  const extra=`<div class="nins">${["T3→T2","T4→T3","T5→T4","الهواة→T5"].map((l,k)=>numIn("c8",k,pc[k],0,s[k],l+` (من ${s[k]})`)).join("")}</div><label class="nin"><span>شكل الملحق</span><select data-c="f8"><option value="1"${f===1?" selected":""}>مباراة نهائية واحدة</option><option value="3"${f===3?" selected":""}>نصف نهائي ونهائي (3)</option></select></label><p class="note">اكتب كم مقعداً يُحسم بالملحق عند كل حدّ، والباقي مباشر.</p>`;
+  return q.names.map((n,i)=>({name:n,figs:[fig("مباريات إضافية في الموسم",fm(m[i]),i?"للملحق":"لا شيء")],extra:i===3?extra:"",
     rows:[{t:t1[i],r:r1[i]},{t:t2[i],r:r2[i]},{t:t3[i],r:lvl(m[i])}]}));}
 
 /* ---- options of each question ---- */
+const S2=()=>struct();
 function optsOf(id){
   const q=Q(id);
   if(id==="q5")return dynQ5();if(id==="q6")return dynQ6();if(id==="q7")return dynQ7();if(id==="q8")return dynQ8();
-  return q.opts.map(o=>({name:o.name,figs:(o.figs||[]).map(f=>fig(f.l,f.v,f.s,/الطيران/.test(f.l)?"pr":"")),rows:o.rows,groups:id==="q2"&&o.groups?[`T3: ${o.groups[0]} مجموعات`,`T4: ${o.groups[1]} مجموعات`,`T5: ${o.groups[2]} مجموعة (16 ناديًا لكل مجموعة)`]:o.groups}));
+  return q.opts.map(o=>(o.custom?{name:o.name,figs:[],rows:[{t:"30+ مباراة لكل نادٍ في كل مجموعة من 16",r:"H"},{t:"عدد متساوٍ من المباريات داخل كل درجة",r:"H"},{t:`${S2().total-151>0?S2().total-151:0} ناديًا إضافيًا فوق الموجود (151)`,r:"N"},{t:"المسافات غير محسوبة للمجموعات المخصصة",r:"N"},{t:"المسافات غير محسوبة للمجموعات المخصصة",r:"N"}],extra:`<div class="nins">${["T3","T4","T5"].map((l,k)=>numIn("c2",k,SEL.c2[k],1,40,"مجموعات "+l)).join("")}</div><p class="note">كل مجموعة 16 ناديًا. T2 ثابتة (18 ناديًا).</p>`}:{name:o.name,figs:(o.figs||[]).map(f=>fig(f.l,f.v,f.s,/الطيران/.test(f.l)?"pr":"")),rows:o.rows,extra:"",groups:id==="q2"&&o.groups?[`T3: ${o.groups[0]} مجموعات`,`T4: ${o.groups[1]} مجموعات`,`T5: ${o.groups[2]} مجموعة (16 ناديًا لكل مجموعة)`]:o.groups}));
 }
 function fixedRec(){return DD.questions.map(q=>q.rec);}
 
@@ -161,6 +190,7 @@ function render(){
         <div class="oname">${o.name}${q.rec===i?'<span class="tag">موصى به</span>':""}</div>
         ${o.figs&&o.figs.length?`<div class="figs">${o.figs.join("")}</div>`:""}
         ${o.rows.map((r,c)=>`<div class="row"><div class="ct">${crit[c].t}<span class="pri">${PL[q.prio[c]]}</span></div>${chip(r.r)} ${r.t}</div>`).join("")}
+        ${o.extra||""}
         ${o.groups&&o.groups.length?`<div class="grp"><b>المجموعات:</b>${o.groups.map((g,k)=>`<div>${k+1}) ${g}</div>`).join("")}</div>`:""}
       </label>`;});
     h+=`</div>`;
@@ -168,6 +198,13 @@ function render(){
   });
   $("#qs").innerHTML=h;
   $("#qs").querySelectorAll("input[type=radio]").forEach(inp=>inp.addEventListener("change",()=>{SEL[inp.name]=+inp.value;saveHash();render();}));
+  $("#qs").querySelectorAll("[data-c]").forEach(inp=>{
+    inp.addEventListener("click",e=>e.stopPropagation());
+    inp.addEventListener("change",()=>{const c=inp.dataset.c;
+      if(c==="f8"){SEL.f8=+inp.value;SEL.q8=3;}
+      else{let v=Math.round(+inp.value);if(!(v>=+inp.min))v=+inp.min;if(v>+inp.max)v=+inp.max;SEL[c][+inp.dataset.i]=v;
+        SEL[{c2:"q2",c7:"q7",c8:"q8"}[c]]={c2:4,c7:3,c8:3}[c];}
+      saveHash();render();});});
   summary();
 }
 
@@ -180,7 +217,7 @@ function summary(){
     li+=`<li><span>${qi+1}) <bdi>${q.code}</bdi></span><b>${o.name}</b></li>`;});
   const q3=Q("q3").opts[SEL.q3],q4=Q("q4").opts[SEL.q4],t5=S.key?DD.T5[S.key]:null;
   const nb=optsOf("q6")[SEL.q6];
-  const tot=`<div class="tot"><div><b>${fm(S.total)}</b><span>ناديًا في الهرم${S.key?` (${S.g3+S.g4+S.g5} مجموعة)`:""}</span></div>
+  const tot=`<div class="tot"><div><b>${fm(S.total)}</b><span>ناديًا في الهرم${!S.cur?` (${S.g3+S.g4+S.g5} مجموعة)`:""}</span></div>
    <div><b>${cnt.H} / ${cnt.M} / ${cnt.L}</b><span>تقييمات عالٍ / متوسط / منخفض</span></div>
    <div><b>${t5?flv(t5.fl).replace("≈ ",""):"—"}</b><span>طيران نادٍ في T5 / موسم</span></div>
    <div><b>${flv(q3.fl4).replace("≈ ","")}</b><span>طيران نادٍ في T4 / موسم</span></div>
@@ -189,19 +226,21 @@ function summary(){
   $("#sum").innerHTML=`<h3>تصميمك</h3><ol>${li}</ol>${tot}<p class="note" style="margin-top:10px">كل أرقام الطيران بالريال للموسم الواحد (متوسط، ويوجد نطاق أدنى وأعلى في بطاقات الخيارات).</p>`;
 }
 
-function saveHash(){location.hash=Object.entries(SEL).map(([k,v])=>k+"="+v).join("&");}
-function loadHash(){const h=location.hash.replace(/^#/,"");if(!h)return;h.split("&").forEach(p=>{const[k,v]=p.split("=");if(k in SEL&&/^\d+$/.test(v))SEL[k]=+v;});}
+function saveHash(){location.hash=Object.entries(SEL).map(([k,v])=>k+"="+(Array.isArray(v)?v.join(","):v)).join("&");}
+function loadHash(){const h=location.hash.replace(/^#/,"");if(!h)return;h.split("&").forEach(p=>{const[k,v]=p.split("=");if(k in SEL){if(Array.isArray(SEL[k])){if(/^\d+(,\d+){2,3}$/.test(v)&&v.split(",").length===SEL[k].length)SEL[k]=v.split(",").map(Number);}else if(/^\d+$/.test(v))SEL[k]=+v;}});}
 
+function defaults(){DD.questions.forEach(q=>SEL[q.id]=q.rec);SEL.c2=[2,5,13];SEL.c7=[2,5,13,13];SEL.c8=[0,0,13,0];SEL.f8=1;}
 fetch("designer.json?v=20261221",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   DD=d;
   // attach computed T4/T3 flights for the B-team question
   Q("q3").opts.forEach((o,i)=>o.fl4=d.fl4[i]);
   Q("q4").opts.forEach((o,i)=>o.fl3=d.fl3[i]);
-  d.questions.forEach(q=>SEL[q.id]=q.rec);
-  loadHash();
+  Q("q2").opts.push({name:"مخصص: أحدّد عدد المجموعات",custom:true,total:0});
+  Q("q7").names.push("مخصص: أحدّد المقاعد");Q("q8").names.push("مخصص: أحدّد كم مباشر وكم ملحق");
+  defaults();loadHash();
   // Q8 depends on Q7 slots; clamp invalid selections
   render();
-  $("#resetRec").addEventListener("click",()=>{DD.questions.forEach(q=>SEL[q.id]=q.rec);history.replaceState(null,"",location.pathname);render();});
+  $("#resetRec").addEventListener("click",()=>{defaults();history.replaceState(null,"",location.pathname);render();});
   $("#copyLink").addEventListener("click",()=>{saveHash();const m=$("#copyMsg");(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>m.textContent="تم نسخ الرابط ✓",()=>m.textContent="انسخ الرابط من شريط العنوان");});
 }).catch(e=>{$("#qs").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>';});
 })();
