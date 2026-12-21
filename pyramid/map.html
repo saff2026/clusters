@@ -20,7 +20,7 @@
   </div>
   <div class="sec" id="govSec"><h3>🧭 تجميع المحافظات بالمسافة</h3>
    <p class="lab">نجمع كل محافظات المملكة في مجموعات، بحيث لا يزيد زمن القيادة بين أي محافظتين في المجموعة الواحدة عن الحد الذي تكتبه. الزمن من قوقل مابس، وهو نفس ما استعملناه في البراعم والواعدين. بعد الحساب تقدر تعدّل: اضغط أي نقطة على الخريطة، أو اسحب من نقطة إلى نقطة ثانية لضمّهما.</p>
-   <div class="lab" style="margin-top:6px;color:#ffd166">🗂️ الخيارات: جرّب أكثر من تجميع وتنقّل بينها من الأزرار على الخريطة (أعلى اليمين)</div>
+   <div class="lab" style="margin-top:6px;color:#006C35">🗂️ الخيارات: جرّب أكثر من تجميع وتنقّل بينها من الأزرار على الخريطة (أعلى اليمين)</div>
    <div class="row" style="display:flex;gap:6px;align-items:center;margin:4px 0">
     <input type="text" id="govScnName" aria-label="اسم الخيار الحالي" style="flex:1;margin:0">
     <button class="chip" id="govScnRen" type="button">حفظ الاسم</button>
@@ -71,7 +71,7 @@
    <select id="govB"><option value="">— المحافظة الثانية —</option></select>
    <button class="chip" id="govGm" type="button" style="margin-top:4px">افتح في قوقل مابس</button>
    <div id="govDres" class="res" style="margin-top:4px">اختر محافظتين لعرض المسافة.</div>
-   <details id="govTree" style="margin-top:10px"><summary style="cursor:pointer;color:#ffd166;font-weight:700">🗺️ المناطق الإدارية والمحافظات (شيل ما تبغاه من التوزيع)</summary>
+   <details id="govTree" style="margin-top:10px"><summary style="cursor:pointer;color:#006C35;font-weight:700">🗺️ المناطق الإدارية والمحافظات (شيل ما تبغاه من التوزيع)</summary>
     <p class="lab" style="margin:6px 0">المحافظة المعلّمة تدخل في التوزيع. شيل العلامة لاستبعادها من كل التوزيعات، وشيل علامة المنطقة لاستبعاد كل محافظاتها.</p>
     <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">
      <button class="chip" id="govAllIn" type="button">✅ أدخل الكل</button>
@@ -81,9 +81,9 @@
    </details>
    <div id="govStat" class="res" style="margin-top:6px">اكتب الزمن واضغط «احسب التجميع».</div>
    <div id="govList"></div>
-   <div class="lab" style="margin-top:10px;color:#ffd166">📊 مقارنة الخيارات</div>
+   <div class="lab" style="margin-top:10px;color:#006C35">📊 مقارنة الخيارات</div>
    <div id="govCmp"></div>
-   <div class="lab" style="margin-top:10px;color:#ffd166">🔀 الفروقات عن الخيار الأول</div>
+   <div class="lab" style="margin-top:10px;color:#006C35">🔀 الفروقات عن الخيار الأول</div>
    <div id="govDiff" class="res"></div>
    <button class="chip" id="govExp" type="button" style="margin-top:6px">⬇️ تصدير كل الخيارات (CSV)</button>
   </div>
@@ -91,7 +91,7 @@
    <select id="clubSel"></select>
    <div id="clubOut" class="res">اختر نادياً من القائمة أو اضغط عليه في الخريطة.</div>
    <div id="oppList"></div>
-   <p class="lab">عدد المسافرين وحد الطيران (<span id="cfgTxt"></span>) تعدّلهما من صفحة <a href="clubcost.html" style="color:#ffd166">تكلفة كل نادٍ</a>.</p>
+   <p class="lab">عدد المسافرين وحد الطيران (<span id="cfgTxt"></span>) تعدّلهما من صفحة <a href="clubcost.html" style="color:#006C35">تكلفة كل نادٍ</a>.</p>
   </div>
   <div class="sec"><h3>دليل الألوان</h3><div id="legend"></div>
    <div class="lg"><i style="background:#fff;border-color:#2ecc71;border-width:4px"></i> منافس بالحافلة (أقل من ساعتين)</div>
@@ -338,10 +338,10 @@ function gRenderList(){
     rb.onclick=e=>{e.stopPropagation();gStartRename(d,id)};
     const body=document.createElement("div");
     body.innerHTML="<span class=\"gv\" style=\"background:"+vc+";color:#fff;border-radius:8px;padding:0 7px;font-size:11px;margin-left:6px\">"+v+"</span><b>مجموعة "+id+"</b> · "+c.cities.length+" "+(c.cities.length===1?"محافظة":"محافظات")+(c.cities.length>1?" · أقصى زمن "+govFmt(mm.mx):"")+(mm.est?" · "+mm.est+" تقديري":"")+
-      "<br><small style=\"color:#9fdcbd\">"+c.cities.map(i=>GV.n[i]).join("، ")+(regs.length>1?"<br>تمتد على: "+regs.join("، "):"")+"</small>";
+      "<br><small style=\"color:#5b6c63\">"+c.cities.map(i=>GV.n[i]).join("، ")+(regs.length>1?"<br>تمتد على: "+regs.join("، "):"")+"</small>";
     d.appendChild(cb);d.appendChild(rb);d.appendChild(body);d.onclick=()=>gFocus(id);box.appendChild(d)});
   if(GS.ex.size){const d=document.createElement("div");d.className="res";d.style.cssText="border-right:6px solid #ff5252";d.dataset.g="__ex__";
-    d.innerHTML="<b>🚫 مستبعدة من التجميع ("+GS.ex.size+")</b><br><small style=\"color:#9fdcbd\">"+[...GS.ex].map(i=>GV.n[i]).join("، ")+"</small>";box.appendChild(d)}}
+    d.innerHTML="<b>🚫 مستبعدة من التجميع ("+GS.ex.size+")</b><br><small style=\"color:#5b6c63\">"+[...GS.ex].map(i=>GV.n[i]).join("، ")+"</small>";box.appendChild(d)}}
 function gStartRename(d,id){d.onclick=null;d.innerHTML="";
   const inp=document.createElement("input");inp.type="text";inp.value=id;inp.style.cssText="width:62%;padding:5px;border-radius:5px;border:1px solid #1c7a52;font-family:Tajawal,sans-serif";inp.onclick=e=>e.stopPropagation();
   const ok=document.createElement("button");ok.type="button";ok.textContent="✓ حفظ";ok.style.cssText="width:auto;margin:0 5px;padding:5px 10px;background:#2e7d32;border:0;border-radius:5px;color:#fff;cursor:pointer;font-family:Tajawal,sans-serif";
@@ -431,15 +431,15 @@ function gRenderScn(){
   if(!GSC)return;
   const ch=document.getElementById("govChips");
   if(ch){ch.innerHTML="";GSC.list.forEach(e=>{const b=document.createElement("button");b.type="button";b.textContent=e.name;b.dataset.id=e.id;
-    b.style.cssText="margin:2px;padding:3px 10px;border-radius:14px;border:1px solid #ffd166;cursor:pointer;font-family:Tajawal,sans-serif;font-size:12.5px;"+(e.id===GSC.cur?"background:#ffd166;color:#06281c;font-weight:700":"background:transparent;color:#ffd166");
+    b.style.cssText="margin:2px;padding:3px 10px;border-radius:14px;border:1px solid #006C35;cursor:pointer;font-family:Tajawal,sans-serif;font-size:12.5px;"+(e.id===GSC.cur?"background:#006C35;color:#fff;font-weight:700":"background:transparent;color:#006C35");
     b.onclick=()=>gSwitch(e.id);ch.appendChild(b)})}
   const nm=document.getElementById("govScnName");if(nm&&document.activeElement!==nm)nm.value=gCurScn().name;
   window.__govScn={cur:GSC.cur,names:GSC.list.map(x=>x.name),ids:GSC.list.map(x=>x.id)};
   if(!GV)return;
   const cmp=document.getElementById("govCmp");cmp.innerHTML="";
-  GSC.list.forEach(e=>{const st=e.id===GSC.cur?(GS?gSer():null):e.state;const d=document.createElement("div");d.className="res";d.style.cssText="cursor:pointer;border-right:6px solid "+(e.id===GSC.cur?"#ffd166":"#2c6a52");
+  GSC.list.forEach(e=>{const st=e.id===GSC.cur?(GS?gSer():null):e.state;const d=document.createElement("div");d.className="res";d.style.cssText="cursor:pointer;border-right:6px solid "+(e.id===GSC.cur?"#006C35":"#b8d6c4");
     if(!st){d.innerHTML="<b>"+e.name+"</b> — فارغ (لم يُحسب بعد)"}
-    else{const m=gMetrics(st),o=st.opts||{};d.innerHTML="<b>"+e.name+"</b> — "+m.cnt+" مجموعة · أقصى زمن "+govFmt(m.worst)+" · وحدها "+m.single+" · أكبر مجموعة "+m.big+"<br><small style=\"color:#9fdcbd\">"+(st.mode==="region"?"حسب المناطق الإدارية":st.mode==="office"?"حسب مكاتب الوزارة":gOptText(o,st.T))+(st.ex&&st.ex.length?" · مستبعدة "+st.ex.length:"")+"</small>"}
+    else{const m=gMetrics(st),o=st.opts||{};d.innerHTML="<b>"+e.name+"</b> — "+m.cnt+" مجموعة · أقصى زمن "+govFmt(m.worst)+" · وحدها "+m.single+" · أكبر مجموعة "+m.big+"<br><small style=\"color:#5b6c63\">"+(st.mode==="region"?"حسب المناطق الإدارية":st.mode==="office"?"حسب مكاتب الوزارة":gOptText(o,st.T))+(st.ex&&st.ex.length?" · مستبعدة "+st.ex.length:"")+"</small>"}
     d.onclick=()=>gSwitch(e.id);cmp.appendChild(d)});
   gRenderDiff()}
 function gRenderDiff(){const el=document.getElementById("govDiff");if(!el)return;
@@ -454,7 +454,7 @@ function gRenderDiff(){const el=document.getElementById("govDiff");if(!el)return
   el.innerHTML="<b>"+ks.length+" فرق:</b>"+ks.slice(0,60).map(k=>{const t=tr[k];let lbl;
     if(t.to===null)lbl="🗑️ «"+t.from+"»: صارت بدون مجموعة";else if(t.from===null)lbl="➕ أُضيفت إلى «"+t.to+"»";
     else lbl="↪️ من «"+t.from+"» إلى «"+t.to+"»";
-    return "<div style=\"padding:4px 0;border-bottom:1px solid #12563a\">"+lbl+"<br><small style=\"color:#9fdcbd\">"+t.cities.join("، ")+"</small></div>"}).join("")+(ks.length>60?"<div>… و"+(ks.length-60)+" فرق آخر</div>":"")}
+    return "<div style=\"padding:4px 0;border-bottom:1px solid #d6e5dc\">"+lbl+"<br><small style=\"color:#5b6c63\">"+t.cities.join("، ")+"</small></div>"}).join("")+(ks.length>60?"<div>… و"+(ks.length-60)+" فرق آخر</div>":"")}
 async function gSwitch(id){
   if(id===GSC.cur)return;
   gSave();const e=GSC.list.find(x=>x.id===id);if(!e)return;
@@ -550,8 +550,8 @@ function gWire(){
     GV.n.forEach((n,i)=>{if(!gVisible(i))return;const q=MAP.latLngToContainerPoint([GV.lat[i],GV.lon[i]]),d=pt.distanceTo(q);if(d<bd){bd=d;best=i}});
     if(best!==null&&bd<30&&best!==src)gDrop(src,best)});
   const oc=L.control({position:"topright"});
-  oc.onAdd=function(){const d=L.DomUtil.create("div");d.style.cssText="background:rgba(6,40,28,.93);color:#e9f5ee;padding:9px 11px;border-radius:9px;font-size:12.5px;direction:rtl;font-family:Tajawal,sans-serif;line-height:1.7";
-    d.innerHTML="<div style=\"color:#ffd166;font-weight:700\">🗂️ الخيارات</div><div id=\"govChips\" style=\"max-width:300px\"></div><div style=\"color:#ffd166;font-weight:700;margin-top:4px\">🧭 عرض المحافظات</div>";
+  oc.onAdd=function(){const d=L.DomUtil.create("div");d.style.cssText="background:rgba(255,255,255,.96);color:#14231c;border:1px solid #cfe0d6;box-shadow:0 2px 8px #0002;padding:9px 11px;border-radius:9px;font-size:12.5px;direction:rtl;font-family:Tajawal,sans-serif;line-height:1.7";
+    d.innerHTML="<div style=\"color:#006C35;font-weight:700\">🗂️ الخيارات</div><div id=\"govChips\" style=\"max-width:300px\"></div><div style=\"color:#006C35;font-weight:700;margin-top:4px\">🧭 عرض المحافظات</div>";
     ["govLines","govLbl","govNames","govHideNone"].forEach(k=>{const l=$("#"+k).parentElement;l.style.display="block";l.style.cursor="pointer";d.appendChild(l);const br=l.nextSibling;if(br&&br.nodeName==="BR")br.remove()});
     L.DomEvent.disableClickPropagation(d);return d};
   gScnInit();oc.addTo(MAP);
@@ -602,7 +602,7 @@ function pick(idx,keep){
     rows.push({o,i,st,col});
     const m=MK.find(x=>x._idx===i);if(m)m.setStyle({color:col,weight:4,radius:9})});
   $("#clubOut").innerHTML=`<b>${c[1]}</b> (${c[2]}) — ${TIERN[c[0]]}${c[4]?" · "+c[4]:""}<br>أقرب مطار: ${apn}<br>منافسون: ${opps.length} · بالطيارة: ${fl} (منها بلا سعر: ${np}) · بالحافلة: ${bus}<br>التكلفة المحسوبة: <b>${fmt(sum/1000)} ألف ريال</b>${np?" + سفر بلا سعر منشور (غير محسوب)":""}`;
-  $("#oppList").innerHTML=rows.map(x=>`<div class="res" style="border-right:5px solid ${x.col};cursor:pointer" data-i="${x.i}">${x.o[1]} <small style="color:#9fdcbd">${x.o[2]}</small><br>${x.st}</div>`).join("");
+  $("#oppList").innerHTML=rows.map(x=>`<div class="res" style="border-right:5px solid ${x.col};cursor:pointer" data-i="${x.i}">${x.o[1]} <small style="color:#5b6c63">${x.o[2]}</small><br>${x.st}</div>`).join("");
   $$("#oppList [data-i]").forEach(d=>d.addEventListener("click",()=>{const m=MK.find(x=>x._idx===Number(d.dataset.i));if(m)MAP.panTo(m.getLatLng())}));
 }
 </script>
