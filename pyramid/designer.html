@@ -1,52 +1,188 @@
 <!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مصمّم الهرم — هرم الدوريات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261222">
+<link rel="stylesheet" href="style.css?v=20261223">
 <style>
-.lay{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:1000px){.lay{grid-template-columns:1fr}.res2{position:static!important}}
-.ctl h3{margin:0 0 8px;font-size:16px;color:#006C35}
-.ctl .card{padding:12px 14px;margin:0 0 12px}
-.fr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #d6e5dc;font-size:14px}
-.fr:last-child{border-bottom:0}
-.fr input[type=number]{width:70px;padding:4px 6px}
-.fr select{max-width:190px;padding:4px 6px}
-.tr{display:grid;grid-template-columns:44px 70px 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #d6e5dc;font-size:14px}
-.tr:last-child{border-bottom:0}
-.tr b{color:#006C35}
-.tr select{width:100%;padding:4px 6px}
-.asg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12.5px;background:#f3f8f5;border-radius:8px;padding:8px}
-.asg label{display:flex;justify-content:space-between;gap:6px;align-items:center}
-.asg select{width:58px;padding:2px 4px}
-.br{display:grid;grid-template-columns:1fr 66px 66px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed #d6e5dc;font-size:14px}
-.br.h{font-size:12px;color:var(--muted);border-bottom:1px solid #cfe0d6}
-.br input{width:66px;padding:4px 6px}
-.res2{position:sticky;top:8px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
-.tiles div{background:#eef6f1;border-radius:10px;padding:8px 10px;text-align:center}
-.tiles b{display:block;font-size:20px;color:#006C35;line-height:1.3}
-.tiles span{font-size:12px;color:var(--muted)}
-.t2{font-size:13px;min-width:0}
-.t2 th,.t2 td{padding:5px 7px;text-align:center;white-space:nowrap}
-.t2 td:first-child,.t2 th:first-child{text-align:right}
-.t2 small{display:block;color:var(--muted);font-size:11px;line-height:1.3}
-.t2 .w{background:#fbefcf;color:#8a5a00;border-radius:6px;padding:0 5px}
-.t2 .e{background:#fbe4e2;color:#b3261e;border-radius:6px;padding:0 5px}
-h3.rh{margin:14px 0 6px;font-size:16px}
-.btn2{font:inherit;background:#fff;color:#006C35;border:1px solid #006C35;border-radius:7px;padding:5px 12px;cursor:pointer}
-.btn2.main{background:#006C35;color:#fff}
+:root{--g9:#0a3324;--g8:#0b3d2e;--g7:#006C35;--g5:#2f9e66;--g3:#8fd0ad;--g1:#eaf5ee;--gold:#d9a521;--gold2:#b38600;--ink:#14231c;--mut:#5f7167;--ln:#e0ece5;--card:#fff;--r:22px;--sh:0 1px 2px #0a33240d,0 10px 30px -12px #0a332433}
+body{background:#f4f9f6!important;color:var(--ink)}
+.dzb *{box-sizing:border-box}
+.dzb button{font:inherit;cursor:pointer}
+.dzb button:focus-visible,.dzb input:focus-visible,.dzb summary:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+
+/* ===== hero ===== */
+.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(900px 380px at 85% -20%,#1f8a58 0,transparent 60%),radial-gradient(700px 300px at 0% 120%,#0f5138 0,transparent 60%),linear-gradient(135deg,#0a3324,#006C35 70%)}
+.hero .wrap{position:relative;padding:34px 16px 78px}
+.hero h1{font-size:clamp(28px,4.4vw,44px);font-weight:800;letter-spacing:-.3px;line-height:1.2}
+.hero h1 em{font-style:normal;color:#ffd166}
+.hero p{margin:10px 0 0;max-width:560px;color:#cdeedd;font-size:clamp(14px,1.6vw,17px);line-height:1.8}
+.hero svg.deco{position:absolute;inset-inline-end:2%;bottom:-6px;width:min(46vw,430px);opacity:.9;pointer-events:none}
+@media(max-width:760px){.hero svg.deco{opacity:.25}}
+.dz{margin-top:-52px;position:relative;padding-bottom:70px}
+
+/* ===== layout ===== */
+.lay{display:grid;grid-template-columns:minmax(0,392px) minmax(0,1fr);gap:22px;align-items:start}
+.ctl{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;padding:2px 4px 20px 2px;scrollbar-width:thin;scrollbar-color:#b9d6c4 transparent}
+@media(max-width:1020px){.lay{grid-template-columns:1fr}.ctl{position:static;max-height:none;overflow:visible;padding:0}}
+.cp{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh);padding:18px 18px 16px;margin:0 0 14px}
+.ph{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.ph b{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#006C35,#2f9e66);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;flex:none}
+.ph h3{margin:0;font-size:17px;font-weight:800;color:var(--g8)}
+.ph small{margin-inline-start:auto;color:var(--mut);font-size:12px}
+.lb{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-weight:500}
+.lb:first-of-type{margin-top:0}
+.hint{font-size:12.5px;color:var(--mut);line-height:1.7;margin:8px 0 0}
+
+/* segmented */
+.seg{display:flex;background:#eef5f0;border-radius:14px;padding:4px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:11px;padding:9px 6px;color:#436254;font-weight:700;font-size:14px;transition:.18s;white-space:nowrap}
+.seg button:hover{color:var(--g7)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--g7);box-shadow:0 2px 8px #0a33242b}
+.seg.sm button{padding:6px 4px;font-size:12.5px}
+/* switch row */
+.sw{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:10px 2px;text-align:right;border-top:1px dashed #dbe9e0;margin-top:12px;color:var(--ink)}
+.sw .t{flex:1;font-size:14.5px;font-weight:700}
+.sw .t small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.sw i{width:46px;height:27px;border-radius:99px;background:#c9d8cf;position:relative;transition:.2s;flex:none}
+.sw i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0004;transition:.2s}
+.sw[aria-checked=true] i{background:linear-gradient(135deg,#006C35,#2f9e66)}
+.sw[aria-checked=true] i:after{inset-inline-start:22px}
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip2{border:1px solid #cfe0d6;background:#fff;color:#27493a;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;transition:.15s}
+.chip2:hover{border-color:var(--g7)}
+.chip2[aria-pressed=true]{background:var(--g7);color:#fff;border-color:var(--g7)}
+/* stepper */
+.stp{display:inline-flex;align-items:center;background:#f1f7f3;border:1px solid #dbe9e0;border-radius:13px;overflow:hidden;height:38px}
+.stp button{width:36px;height:100%;border:0;background:transparent;font-size:19px;color:var(--g7);font-weight:800;line-height:1}
+.stp button:hover{background:#dff0e6}
+.stp button:disabled{opacity:.3;cursor:default;background:transparent}
+.stp input{width:46px;border:0!important;background:transparent!important;text-align:center;font:inherit;font-weight:800;font-size:16px;color:var(--ink);padding:0!important;-moz-appearance:textfield;appearance:textfield;margin:0}
+.stp input::-webkit-outer-spin-button,.stp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+/* tier rows */
+.trow{padding:12px 0;border-top:1px dashed #dbe9e0}
+.trow:first-of-type{border-top:0;padding-top:2px}
+.trh{display:flex;align-items:center;gap:10px}
+.tb{min-width:42px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;padding:0 8px}
+.trh .nm{flex:1;line-height:1.35}
+.trh .nm b{display:block;font-size:14.5px}
+.trh .nm span{font-size:12.5px;color:var(--mut)}
+.trm{margin-top:10px;display:flex;align-items:center;gap:10px}
+.trm .seg{flex:1}
+.asg{margin-top:10px;background:#f4faf6;border:1px solid #e0eee6;border-radius:16px;padding:12px}
+.asg .t{font-size:12.5px;color:var(--mut);margin:0 0 8px}
+.rg{border-radius:11px;padding:5px 10px 5px 8px;font-size:13px;font-weight:700;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#fff);color:#14231c;display:inline-flex;align-items:center;gap:6px;transition:transform .12s}
+.rg:hover{transform:translateY(-1px)}
+.rg u{text-decoration:none;min-width:19px;height:19px;border-radius:50%;background:var(--c);color:#fff;font-size:11.5px;display:grid;place-items:center}
+.gl{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:#3d5a4b}
+.gl span{display:inline-flex;align-items:center;gap:5px}
+.gl i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+/* boundary rows */
+.bnd{padding:12px 0;border-top:1px dashed #dbe9e0}
+.bnd:first-of-type{border-top:0;padding-top:2px}
+.bnd .h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;margin-bottom:9px}
+.bnd .h em{font-style:normal;color:var(--mut);font-weight:500;font-size:12.5px;margin-inline-start:auto}
+.bnd .f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bnd .f label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px;font-weight:500}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--g7);background:#fff;color:var(--g7);border-radius:13px;padding:10px 16px;font-weight:800;font-size:14px;transition:.15s}
+.btn:hover{background:var(--g1)}
+.btn.main{background:linear-gradient(135deg,#006C35,#0a8a4a);color:#fff;border-color:transparent;box-shadow:0 6px 16px -6px #006C35aa}
+.btn.main:hover{filter:brightness(1.08)}
+#msg{font-size:13px;color:var(--g7);font-weight:700}
+
+/* ===== results ===== */
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+@media(max-width:1250px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.k{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px 16px 14px;box-shadow:var(--sh);min-width:0}
+.k b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.15;color:var(--g7);white-space:nowrap}
+.k b small{font-size:.48em;font-weight:700;margin-inline-start:4px;color:var(--mut)}
+.k>span{display:block;font-size:13px;color:var(--mut);margin-top:4px;line-height:1.5}
+.k.big{grid-column:span 2;background:linear-gradient(135deg,#0a3324,#006C35);border:0;color:#fff;position:relative;overflow:hidden}
+.k.big b{color:#fff;font-size:clamp(38px,5vw,56px)}
+.k.big>span{color:#bfe6d0}
+.k.gold b{color:var(--gold2)}
+.k.w2{grid-column:span 2}
+@media(max-width:1250px){.k.w2{grid-column:auto}.k.x2{grid-column:span 2}}
+.k.pos b{color:#0a7a43}.k.neg b{color:#b3261e}
+.dsec{background:var(--card);border:1px solid var(--ln);border-radius:26px;box-shadow:var(--sh);padding:22px 22px 24px;margin:0 0 16px}
+.dsec>h2{margin:0 0 4px;font-size:20px;font-weight:800;color:var(--g8)}
+.dsec>p{margin:0 0 14px;color:var(--mut);font-size:13.5px}
+.pyr{width:100%;height:auto;display:block;max-height:640px}
+.pyr text{font-family:Tajawal,"Segoe UI",Tahoma,sans-serif}
+
+/* tier cards */
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px}
+.tc{border:1px solid var(--ln);border-radius:20px;padding:16px;background:linear-gradient(180deg,#fbfefc,#fff)}
+.tc .hd2{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.tc .hd2 .tb{height:38px;min-width:46px;font-size:15px}
+.tc .hd2 b{display:block;font-size:15.5px;line-height:1.3}
+.tc .hd2>div>span{font-size:12.5px;color:var(--mut)}
+.tc .gp{margin-inline-start:auto;font-size:11.5px;font-weight:800;border-radius:99px;padding:3px 9px;background:#fbefcf;color:#8a5a00;white-space:nowrap}
+.m{margin:0 0 12px}
+.m .r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mut)}
+.m .r b{font-size:18px;color:var(--ink);font-weight:800}
+.m .r b small{font-size:12px;color:var(--mut);font-weight:500;margin-inline-start:3px}
+.m .r em{font-style:normal;font-size:12px;color:var(--mut)}
+.trk{height:9px;border-radius:99px;background:#e8f1ec;margin-top:6px;position:relative;overflow:hidden}
+.trk i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:99px;background:linear-gradient(90deg,var(--c1,#2f9e66),var(--c2,#006C35));width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.fl{background:linear-gradient(135deg,#fff8e4,#fff);border:1px solid #f1e2b4;border-radius:16px;padding:12px 14px;margin-top:4px}
+.fl .r{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#7a5a07}
+.fl .r b{font-size:21px;color:#6b4b00;font-weight:800}
+.fl .r b small{font-size:12px;font-weight:500;margin-inline-start:3px}
+.rng{height:10px;border-radius:99px;background:#f6ecd0;margin:10px 0 5px;position:relative}
+.rng i{position:absolute;inset-block:0;border-radius:99px;background:linear-gradient(90deg,#e8b830,#d9a521);transition:inset-inline-start .7s,width .7s}
+.rng s{position:absolute;top:-3px;width:4px;height:16px;border-radius:3px;background:#6b4b00;transition:inset-inline-start .7s}
+.rl{display:flex;justify-content:space-between;font-size:11.5px;color:#8a6a1a}
+
+/* boundary cards */
+.bg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.bc{border:1px solid var(--ln);border-radius:20px;padding:16px;background:linear-gradient(180deg,#fbfefc,#fff)}
+.bc .hd2{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.bc .hd2 b{font-size:15.5px;flex:1}
+.bc .sl{font-size:30px;font-weight:800;color:var(--g7);line-height:1}
+.bc .sl small{font-size:13px;color:var(--mut);font-weight:500;margin-inline-start:4px}
+.st{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#e8f1ec;margin:2px 0 6px}
+.st i{display:block;height:100%;transition:width .6s}
+.st .d{background:linear-gradient(90deg,#2f9e66,#006C35)}.st .p{background:linear-gradient(90deg,#e8b830,#d9a521)}
+.lg2{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-bottom:12px}
+.lg2 span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px;background:var(--c)}
+.gg{margin:0 0 10px}
+.gg .r{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);align-items:baseline}
+.gg .r b{color:var(--ink);font-size:15px}
+.gg .r b.w{color:#b26a00}
+.gauge{height:10px;border-radius:99px;background:#eef2ef;position:relative;margin-top:6px}
+.gauge .z{position:absolute;inset-block:0;background:#cfeadb;border-radius:99px}
+.gauge .mk{position:absolute;top:-4px;width:6px;height:18px;border-radius:4px;background:var(--g7);box-shadow:0 0 0 2px #fff;transform:translateX(50%);transition:inset-inline-start .6s}
+.gauge .mk.w{background:#d9822b}
+.pl{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.pl2{font-size:12.5px;font-weight:700;border-radius:99px;padding:4px 11px;background:#eef5f0;color:#2c4d3d}
+.pl2.y{background:#e2f4ea;color:#0a7a43}.pl2.n{background:#fbe4e2;color:#b3261e}.pl2.go{background:#fbefcf;color:#8a5a00}
+.tot{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin-top:16px;padding:14px 18px;border-radius:18px;background:linear-gradient(135deg,#0a3324,#0d5a3b);color:#fff}
+.tot div{min-width:110px}.tot b{display:block;font-size:24px;font-weight:800}.tot span{font-size:12.5px;color:#bfe6d0}
+details.how{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:14px 18px;box-shadow:var(--sh)}
+details.how summary{cursor:pointer;font-weight:800;color:var(--g8)}
+details.how .note{margin-top:8px;line-height:1.9;font-size:13.5px;color:#3d5a4b}
+.empty{color:var(--mut);padding:10px 0}
+@media (prefers-reduced-motion:no-preference){.intro .rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.trk i,.st i,.rng i,.rng s,.gauge .mk{transition:none}}
+main.dz{max-width:1280px}
+.jump{display:none}
+@media(max-width:1020px){.jump{display:flex;position:fixed;bottom:14px;inset-inline:0;margin:auto;width:max-content;z-index:50;background:#0a3324f2;backdrop-filter:blur(8px);border-radius:99px;padding:5px;gap:4px;box-shadow:0 10px 30px -8px #0a3324aa}.jump button{border:0;background:transparent;color:#fff;font-weight:800;font-size:14px;padding:9px 18px;border-radius:99px}.jump button:last-child{background:#ffd166;color:#0a3324}.dz{padding-bottom:100px}}
 </style>
-</head><body>
-<header class="top"><div class="hd"><div class="wrap"><h1>🧩 مصمّم الهرم</h1><p>غيّر أي رقم وشاهد النتائج مباشرة: الأندية والمسافات وتكاليف الطيران والصعود والهبوط</p></div></div><nav class="tabs" id="tabs" aria-label="صفحات الموقع"></nav></header>
-<main class="wrap">
-<div class="lay">
-<div class="ctl" id="ctl"></div>
-<div class="res2" id="res"></div>
-</div>
-</main>
+</head><body class="dzb">
+<header class="top"><nav class="tabs" id="tabs" aria-label="صفحات الموقع"></nav><div class="hero"><svg class="deco" viewBox="0 0 400 220" aria-hidden="true"><defs><linearGradient id="hg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd166" stop-opacity=".95"/><stop offset="1" stop-color="#ffffff" stop-opacity=".12"/></linearGradient></defs><g fill="url(#hg)"><path d="M200 8l34 40h-68z"/><path d="M162 56h76l22 38H140z" opacity=".85"/><path d="M136 102h128l24 40H112z" opacity=".65"/><path d="M108 150h184l28 40H80z" opacity=".45"/><path d="M76 198h248l26 20H50z" opacity=".3"/></g></svg>
+<div class="wrap"><h1>مصمّم <em>الهرم</em></h1><p>صمّم هرم الدوريات بيدك: اختر عدد الدرجات والمجموعات ومقاعد الصعود والهبوط، وشاهد الأثر على الأندية والسفر والتكلفة لحظة بلحظة.</p></div></div>
+</header>
+<main class="wrap dz"><div class="lay">
+<aside class="ctl" id="ctl" aria-label="لوحة التحكم"></aside>
+<section id="res" aria-live="polite"></section>
+</div></main>
+<div class="jump" id="jump" role="navigation" aria-label="التنقل داخل الصفحة"><button type="button" data-j="ctl">⚙ التحكم</button><button type="button" data-j="res">النتائج ↓</button></div>
 <script>window.PAGE="designer"</script>
-<script src="app.js?v=20261222"></script>
+<script src="app.js?v=20261223"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -122,46 +258,135 @@ function compute(){
   return {tiers,total,bs,P,PP,extra,nat};
 }
 
-/* ---- render ---- */
-function ctl(){
+/* ---- render (redesigned UI; the maths above is unchanged) ---- */
+const TG={2:["#0a3324","#0f5138","#fff"],3:["#006C35","#0a8a4a","#fff"],4:["#2f9e66","#46b57d","#fff"],5:["#6cc08f","#8fd0ad","#0b3d2e"],6:["#a8dcbd","#c4ebd2","#0b3d2e"]};
+const AFLG=["#e6b93a","#f4d070","#4a3600"];
+const GC=["#1f77b4","#e8743b","#19a974","#9b59b6","#c99a00","#d6336c","#0aa2c0","#6c7a89","#6f42c1","#2e8b57","#c0392b","#20c997","#8d6e63"];
+const tg=t=>TG[t]||TG[6];
+const gw=k=>k===1?"وطنية":k===2?"مجموعتان":k<=10?k+" مجموعات":k+" مجموعة";
+const nm=t=>t?"T"+t:"الهواة";
+const PREV={},PW={};
+const FMT={int:v=>fm(v),sgn:v=>(v>0?"+":"")+fm(v),ak:v=>"≈ "+fm(v)};
+const cu=(key,v,f)=>`<span class="cu" data-k="${key}" data-v="${v}" data-f="${f}">${FMT[f](v)}</span>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+
+function stepper(id,val,min,max,lbl){
+  return `<div class="stp" role="group" aria-label="${lbl}"><button type="button" data-act="st" data-id="${id}" data-d="-1" data-fid="${id}-" aria-label="إنقاص ${lbl}"${val<=min?" disabled":""}>−</button><input type="number" inputmode="numeric" min="${min}" max="${max}" value="${val}" data-in="${id}" data-fid="${id}=" aria-label="${lbl}"><button type="button" data-act="st" data-id="${id}" data-d="1" data-fid="${id}+" aria-label="زيادة ${lbl}"${val>=max?" disabled":""}>+</button></div>`;
+}
+function ctl(c){
   const n=SEL.n;let h="";
-  h+=`<div class="card"><h3>1) الهيكل</h3>
-  <div class="fr"><span>عدد الدرجات تحت دوري روشن</span><select data-f="n">${[3,4,5].map(v=>`<option${v===n?" selected":""}>${v}</option>`).join("")}</select></div>
-  <div class="fr"><span>دمج أندية الهواة (AFL)</span><input type="checkbox" data-f="afl"${SEL.afl?" checked":""}></div>
-  <div class="fr"><span>فرق (ب) تدخل من</span><select data-f="bt"><option value="0"${SEL.bt===0?" selected":""}>بلا فرق (ب)</option>${Array.from({length:n},(_,i)=>`<option value="${i+1}"${SEL.bt===i+1?" selected":""}>T${i+2} (${TN[i+2]})</option>`).join("")}</select></div></div>`;
-  h+=`<div class="card"><h3>2) عدد المجموعات في كل درجة</h3><p class="note" style="margin:0 0 6px">اكتب 1 لدرجة وطنية. كل مجموعة 16 نادياً (الأولى 18).</p>`;
+  /* 1 structure */
+  h+=`<div class="cp"><div class="ph"><b>1</b><h3>الهيكل</h3></div>
+  <span class="lb">عدد الدرجات تحت دوري روشن</span>
+  <div class="seg" role="group" aria-label="عدد الدرجات">${[3,4,5].map(v=>`<button type="button" data-act="n" data-v="${v}" data-fid="n${v}" aria-pressed="${v===n}">${v} درجات</button>`).join("")}</div>
+  <button type="button" class="sw" role="switch" data-act="afl" data-fid="afl" aria-checked="${!!SEL.afl}"><span class="t">دمج أندية الهواة (AFL)<small>يصعد منها أندية إلى الدرجة الأخيرة</small></span><i></i></button>
+  <span class="lb" style="margin-top:14px">فرق (ب) تدخل من</span>
+  <div class="chips" role="group" aria-label="دخول فرق ب"><button type="button" class="chip2" data-act="bt" data-v="0" data-fid="bt0" aria-pressed="${SEL.bt===0}">بلا فرق (ب)</button>${Array.from({length:n},(_,i)=>`<button type="button" class="chip2" data-act="bt" data-v="${i+1}" data-fid="bt${i+1}" aria-pressed="${SEL.bt===i+1}">T${i+2} · ${TN[i+2]}</button>`).join("")}</div></div>`;
+  /* 2 groups */
+  h+=`<div class="cp"><div class="ph"><b>2</b><h3>المجموعات في كل درجة</h3></div>`;
   for(let i=0;i<n;i++){
-    h+=`<div class="tr"><b>T${i+2}</b>${i?`<input type="number" min="1" max="60" value="${SEL.k[i]}" data-k="${i}">`:`<span>1</span>`}${i?`<select data-m="${i}"><option value="auto"${SEL.m[i]==="auto"?" selected":""}>تجميع تلقائي حسب القرب</option><option value="reg"${SEL.m[i]==="reg"?" selected":""}>أوزّع المناطق بنفسي</option></select>`:`<span class="note">وطنية — ${TN[2]}</span>`}`;
-    if(SEL.m[i]==="reg"&&i&&SEL.as[i]){h+=`<div class="asg">${DB.regions.map((r,ri)=>`<label>${r.ar}<select data-a="${i}.${ri}">${Array.from({length:SEL.k[i]},(_,g)=>`<option value="${g}"${SEL.as[i][ri]===g?" selected":""}>${g+1}</option>`).join("")}</select></label>`).join("")}</div>`}
-    h+=`</div>`;}
-  h+=`</div>`;
-  h+=`<div class="card"><h3>3) الصعود والهبوط</h3><div class="br h"><span>الحدّ</span><span>المقاعد</span><span>منها بملحق</span></div>`;
-  const c=compute();
-  c.bs.forEach(b=>{h+=`<div class="br"><span>${b.lbl}</span><input type="number" min="0" max="999" value="${b.s}" data-s="${b.idx}"><input type="number" min="0" max="${b.s}" value="${b.p}" data-p="${b.idx}"></div>`;});
-  h+=`<div class="fr"><span>شكل الملحق</span><select data-f="fmt"><option value="1"${SEL.fmt===1?" selected":""}>مباراة نهائية</option><option value="3"${SEL.fmt===3?" selected":""}>نصف نهائي ونهائي</option></select></div>
-  <p class="note" style="margin:6px 0 0">المقاعد: عدد الصاعدين من الدرجة الأدنى (ونفس العدد يهبط). الباقي صعود مباشر بترتيب الدوري.</p></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn2 main" id="copyLink">🔗 نسخ رابط تصميمي</button><button class="btn2" id="reset">↺ ابدأ من جديد</button><span class="note" id="msg"></span></div>`;
+    const t=i+2,[g1,g2,tx]=tg(t),T=c.tiers[i];
+    h+=`<div class="trow"><div class="trh"><div class="tb" style="background:linear-gradient(135deg,${g1},${g2});color:${tx}">T${t}</div><div class="nm"><b>${TN[t]}</b><span>${T.clubs} ناديًا${i?` · ${gw(T.k)}`:" · وطنية"}</span></div>${i?stepper("k."+i,SEL.k[i],1,SEL.m[i]==="reg"?13:60,"مجموعات "+TN[t]):""}</div>`;
+    if(i){
+      h+=`<div class="trm"><div class="seg sm" role="group" aria-label="طريقة التقسيم"><button type="button" data-act="m" data-i="${i}" data-v="auto" data-fid="m${i}a" aria-pressed="${SEL.m[i]==="auto"}">تجميع تلقائي حسب القرب</button><button type="button" data-act="m" data-i="${i}" data-v="reg" data-fid="m${i}r" aria-pressed="${SEL.m[i]==="reg"}">أوزّع المناطق بنفسي</button></div></div>`;
+      if(SEL.m[i]==="reg"&&SEL.as[i]){
+        const k=SEL.k[i],pop=new Array(k).fill(0);
+        h+=`<div class="asg"><p class="t">اضغط على المنطقة لتنتقل بين المجموعات</p><div class="chips">`;
+        DB.regions.forEach((r,ri)=>{const g=Math.min(SEL.as[i][ri],k-1);pop[g]+=r.pop;h+=`<button type="button" class="rg" style="--c:${GC[g%GC.length]}" data-act="rg" data-i="${i}" data-r="${ri}" data-fid="rg${i}.${ri}" aria-label="${esc(r.ar)}: المجموعة ${g+1}">${esc(r.ar)}<u>${g+1}</u></button>`});
+        h+=`</div><div class="gl">${pop.map((p,g)=>p?`<span style="--c:${GC[g%GC.length]}"><i></i>م${g+1}: ${(p/1e6).toFixed(1)} مليون</span>`:"").join("")}</div></div>`;
+      }
+    }
+    h+=`</div>`;
+  }
+  h+=`<p class="hint">اكتب 1 لدرجة وطنية. كل مجموعة 16 نادياً (الأولى 18).</p></div>`;
+  /* 3 promotion / relegation */
+  h+=`<div class="cp"><div class="ph"><b>3</b><h3>الصعود والهبوط</h3></div>`;
+  c.bs.forEach(b=>{
+    h+=`<div class="bnd"><div class="h">${nm(b.lo.t)} ⇅ ${nm(b.up.t)}<em>↑ ${b.shLo==null?"—":b.shLo.toFixed(1)+"٪"} · ↓ ${b.shUp.toFixed(1)}٪</em></div><div class="f"><div><label>المقاعد</label>${stepper("s."+b.idx,b.s,0,999,"مقاعد "+nm(b.lo.t))}</div><div><label>منها بملحق</label>${stepper("p."+b.idx,b.p,0,b.s,"ملحق "+nm(b.lo.t))}</div></div></div>`;
+  });
+  h+=`<span class="lb" style="margin-top:6px">شكل الملحق</span><div class="seg sm" role="group" aria-label="شكل الملحق"><button type="button" data-act="fmt" data-v="1" data-fid="fmt1" aria-pressed="${SEL.fmt===1}">مباراة نهائية</button><button type="button" data-act="fmt" data-v="3" data-fid="fmt3" aria-pressed="${SEL.fmt===3}">نصف نهائي ونهائي</button></div>
+  <p class="hint">المقاعد: عدد الصاعدين من الدرجة الأدنى (ونفس العدد يهبط). الباقي صعود مباشر بترتيب الدوري.</p></div>
+  <div class="acts"><button type="button" class="btn main" data-act="copy" data-fid="copy">🔗 نسخ رابط تصميمي</button><button type="button" class="btn" data-act="reset" data-fid="reset">↺ ابدأ من جديد</button><span id="msg" role="status"></span></div>`;
   return h;
 }
-function results(){
-  const c=compute(),n=SEL.n;let h="";
-  const add=c.total-CUR;
-  const bt=SEL.bt?c.tiers[SEL.bt-1].st.fl:null;
-  h+=`<div class="tiles"><div><b>${fm(c.total)}</b><span>ناديًا في الهرم</span></div>
-   <div><b>${add>0?"+"+fm(add):fm(add)}</b><span>مقارنة بالحالي (${CUR})</span></div>
-   <div><b>${n}</b><span>ترقيات للوصول لدوري روشن</span></div>
-   <div><b>${c.nat} من ${n}</b><span>درجات وطنية (مجموعة واحدة)</span></div>
-   ${SEL.afl?`<div><b>${add>0?fm(add):0}</b><span>ناديًا من الهواة مطلوبة (${add>0?(add/AFL*100).toFixed(1):0}٪ من ${fm(AFL)})</span></div>`:`<div><b>${add>0?fm(add):0}</b><span>مقعدًا شاغرًا بدون الهواة</span></div>`}
-   <div><b>${bt?"≈ "+fm(bt[1]/1000)+" ألف":"—"}</b><span>${bt?`طيران فريق (ب) في الموسم (${fm(bt[0]/1000)}–${fm(bt[2]/1000)})`:"فرق (ب): غير مفعّلة"}</span></div></div>`;
-  h+=`<h3 class="rh">السفر في كل درجة (لكل نادٍ في الموسم)</h3><div class="scroll"><table class="t2"><thead><tr><th>الدرجة</th><th>مجموعات</th><th>أندية</th><th>متوسط المسافة</th><th>أقصى مسافة</th><th>سفر الموسم</th><th>طيران (ريال)</th><th>تُطار</th></tr></thead><tbody>`;
-  c.tiers.forEach(t=>{const s=t.st;h+=`<tr><td>T${t.t} <small>${TN[t.t]}</small></td><td>${t.k}${t.gap?`<small>فرق سكاني ${t.gap.toFixed(1)}×</small>`:""}</td><td>${t.clubs}</td><td>${fm(s.avg)} كم<small>${Math.floor(s.avgMin/60)} س ${String(Math.round(s.avgMin%60)).padStart(2,"0")} د</small></td><td>${fm(s.max)} كم</td><td>${fm(s.burden)} كم</td><td>≈ ${fm(s.fl[1]/1000)} ألف<small>${fm(s.fl[0]/1000)}–${fm(s.fl[2]/1000)}</small></td><td>${Math.round(s.flownPct)}٪</td></tr>`;});
-  h+=`</tbody></table></div>`;
-  h+=`<h3 class="rh">الصعود والهبوط</h3><div class="scroll"><table class="t2"><thead><tr><th>الحدّ</th><th>مقاعد</th><th>٪ من الأعلى</th><th>٪ من الأدنى</th><th>مجموعات ترسل</th><th>القسمة</th><th>بملحق</th><th>مباريات إضافية</th></tr></thead><tbody>`;
-  const flag=v=>v==null?"—":`<span class="${v<6||v>20?"w":""}">${v.toFixed(1)}٪</span>`;
-  c.bs.forEach(b=>{h+=`<tr><td>${b.lbl}</td><td>${b.s}</td><td>${flag(b.shUp)}</td><td>${flag(b.shLo)}</td><td>${Math.round(b.send*100)}٪ <small>(${Math.min(b.s,b.lo.k)} من ${b.lo.k})</small></td><td>${b.even?"متساوية":`<span class="e">غير متساوية</span>`}</td><td>${b.p}</td><td>${b.p*SEL.fmt}</td></tr>`;});
-  h+=`<tr><th>المجموع</th><th>${c.P}</th><th></th><th></th><th></th><th></th><th>${c.PP}</th><th>${c.extra}</th></tr></tbody></table></div>`;
-  h+=`<p class="note" style="margin-top:6px">مباشر: ${c.P-c.PP} من ${c.P} (${c.P?Math.round((c.P-c.PP)/c.P*100):100}٪) · بملحق: ${c.PP} · مباريات إضافية في الموسم: ${c.extra}. اللون البرتقالي = خارج المعيار 6–20٪ من الأندية المتغيّرة في الدرجة.</p>`;
-  h+=`<details><summary>كيف تُحسب الأرقام؟</summary><div class="note" style="margin-top:6px;line-height:1.8">
+
+function pyramid(c){
+  const n=c.tiers.length,rows=n+(SEL.afl?1:0),W=COMPACT?380:780,bh=80,gp=36,top0=46,pad=8;
+  const H=top0+rows*bh+(rows-1)*gp+pad,cx=W/2;
+  const hw0=COMPACT?58:74,hw=y=>hw0+(cx-hw0-8)*((y-top0)/(H-top0-pad));
+  let defs="",body="";
+  const all=c.tiers.map(t=>({t:t.t,g:tg(t.t),clubs:t.clubs,sub:gw(t.k),k:t.k}));
+  if(SEL.afl)all.push({t:0,g:AFLG,clubs:AFL,sub:"أندية هواة",k:0});
+  all.forEach((r,i)=>{
+    const y=top0+i*(bh+gp),y2=y+bh,id="pg"+i;
+    defs+=`<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${r.g[0]}"/><stop offset="1" stop-color="${r.g[1]}"/></linearGradient>`;
+    const pts=`${cx-hw(y)},${y} ${cx+hw(y)},${y} ${cx+hw(y2)},${y2} ${cx-hw(y2)},${y2}`;
+    body+=`<polygon points="${pts}" fill="url(#${id})" stroke="url(#${id})" stroke-width="10" stroke-linejoin="round"/>`;
+    const tx=r.g[2];
+    body+=`<text x="${cx}" y="${y+21}" text-anchor="middle" font-size="14" font-weight="700" fill="${tx}" opacity=".9">${r.t?`T${r.t} · ${TN[r.t]}`:"الهواة (AFL)"}</text>`;
+    body+=`<text x="${cx}" y="${y+49}" text-anchor="middle" font-size="25" font-weight="800" fill="${tx}">${fm(r.clubs)}</text>`;
+    body+=`<text x="${cx}" y="${y+68}" text-anchor="middle" font-size="12.5" fill="${tx}" opacity=".9">${r.t?`ناديًا · ${r.sub}`:"ناديًا هاويًا"}</text>`;
+    if(r.t&&SEL.bt===r.t-1){const bx=cx-hw(y+bh/2)+26,by=y+bh/2;
+      body+=`<circle cx="${bx}" cy="${by}" r="15" fill="#fff" stroke="#d9a521" stroke-width="2.5"/><text x="${bx}" y="${by+5}" text-anchor="middle" font-size="15" font-weight="800" fill="#8a5a00">ب</text>`;}
+  });
+  c.bs.forEach((b,j)=>{
+    const y=top0+(j+1)*bh+j*gp+0, py=y+(gp-26)/2;
+    const txt=`${b.s} ${b.s===1?"مقعد":"مقاعد"}`+(b.p?` · ${b.p} ملحق`:"");
+    const w=Math.max(96,txt.length*7.4+34);
+    body+=`<g><rect x="${cx-w/2}" y="${py}" width="${w}" height="26" rx="13" fill="#fff" stroke="#cfe0d6"/><text x="${cx+w/2-13}" y="${py+18}" text-anchor="end" font-size="13" font-weight="800" fill="#006C35">⇅</text><text x="${cx-6}" y="${py+18}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14231c">${txt}</text></g>`;
+  });
+  const apex=`<rect x="${cx-62}" y="4" width="124" height="28" rx="14" fill="#fff5d6" stroke="#e6b93a"/><text x="${cx}" y="23" text-anchor="middle" font-size="14" font-weight="800" fill="#6b4b00">دوري روشن</text><path d="M${cx} 33v${top0-35}" stroke="#e6b93a" stroke-width="2" stroke-dasharray="3 4"/>`;
+  return `<svg class="pyr" viewBox="0 0 ${W} ${H}" role="img" aria-label="شكل الهرم: ${all.map(r=>(r.t?"T"+r.t:"الهواة")+" "+fm(r.clubs)+" ناديًا").join("، ")}"><defs>${defs}</defs>${apex}${body}</svg>`;
+}
+
+function tierCards(c){
+  const mx=k=>Math.max(1,...c.tiers.map(t=>k(t.st)));
+  const mAvg=mx(s=>s.avg),mMax=mx(s=>s.max),mBur=mx(s=>s.burden),mFl=mx(s=>s.fl[2]);
+  const bar=(key,pct,c1,c2)=>`<div class="trk"><i data-k="${key}" data-a="width" data-v="${pct.toFixed(2)}" style="--c1:${c1};--c2:${c2}"></i></div>`;
+  return c.tiers.map(T=>{
+    const s=T.st,[g1,g2,tx]=tg(T.t),k="t"+T.t;
+    const tm=`${Math.floor(s.avgMin/60)} س ${String(Math.round(s.avgMin%60)).padStart(2,"0")} د`;
+    const lo=s.fl[0]/mFl*100,wd=(s.fl[2]-s.fl[0])/mFl*100,mid=s.fl[1]/mFl*100;
+    return `<div class="tc rise"><div class="hd2"><div class="tb" style="background:linear-gradient(135deg,${g1},${g2});color:${tx}">T${T.t}</div><div><b>${TN[T.t]}</b><span>${T.clubs} ناديًا · ${gw(T.k)}</span></div>${T.gap?`<span class="gp">فرق سكاني ${T.gap.toFixed(1)}×</span>`:""}</div>
+    <div class="m"><div class="r"><span>متوسط المسافة</span><b>${fm(s.avg)}<small>كم · ${tm}</small></b></div>${bar(k+".avg",s.avg/mAvg*100,g2,g1)}</div>
+    <div class="m"><div class="r"><span>أقصى مسافة</span><b>${fm(s.max)}<small>كم</small></b></div>${bar(k+".max",s.max/mMax*100,g2,g1)}</div>
+    <div class="m"><div class="r"><span>سفر الموسم</span><b>${fm(s.burden)}<small>كم</small></b></div>${bar(k+".bur",s.burden/mBur*100,g2,g1)}</div>
+    <div class="fl"><div class="r"><span>طيران النادي في الموسم</span><b>${s.fl[1]?`≈ ${fm(s.fl[1]/1000)}<small>ألف ريال</small>`:`—`}</b></div>
+    <div class="rng"><i data-k="${k}.fr" data-a="insetInlineStart,width" data-v="${lo.toFixed(2)},${Math.max(wd,.8).toFixed(2)}"></i><s data-k="${k}.fm" data-a="insetInlineStart" data-v="${mid.toFixed(2)}"></s></div>
+    <div class="rl"><span>${fm(s.fl[0]/1000)} ألف</span><span>تُطار ${Math.round(s.flownPct)}٪ من الأزواج</span><span>${fm(s.fl[2]/1000)} ألف</span></div></div></div>`;
+  }).join("");
+}
+
+function boundCards(c){
+  const gauge=(key,v)=>{const mk=v==null?"":`<div class="gauge"><div class="z" style="inset-inline-start:${6/30*100}%;width:${14/30*100}%"></div><div class="mk${v<6||v>20?" w":""}" data-k="${key}" data-a="insetInlineStart" data-v="${Math.min(v,30)/30*100}"></div></div>`;return mk};
+  return c.bs.map((b,j)=>{
+    const dir=b.s-b.p,pd=b.s?dir/b.s*100:0,pp=b.s?b.p/b.s*100:0;
+    const warnUp=b.shUp<6||b.shUp>20,warnLo=b.shLo!=null&&(b.shLo<6||b.shLo>20);
+    return `<div class="bc rise"><div class="hd2"><b>${nm(b.lo.t)} ⇅ ${nm(b.up.t)}</b><div class="sl">${cu("bs"+j,b.s,"int")}<small>مقاعد</small></div></div>
+    <div class="st" aria-hidden="true"><i class="d" style="width:${pd}%"></i><i class="p" style="width:${pp}%"></i></div>
+    <div class="lg2"><span style="--c:#006C35">مباشر ${dir}</span><span style="--c:#d9a521">بملحق ${b.p}</span></div>
+    <div class="gg"><div class="r"><span>↓ يهبط من الدرجة الأعلى (${nm(b.up.t)})</span><b class="${warnUp?"w":""}">${b.shUp.toFixed(1)}٪</b></div>${gauge("g"+j+"u",b.shUp)}</div>
+    <div class="gg"><div class="r"><span>↑ يصعد من الدرجة الأدنى (${nm(b.lo.t)})</span><b class="${warnLo?"w":""}">${b.shLo==null?"—":b.shLo.toFixed(1)+"٪"}</b></div>${gauge("g"+j+"l",b.shLo)}</div>
+    <div class="gg"><div class="r"><span>مجموعات ترسل صاعدًا</span><b>${Math.round(b.send*100)}٪ <small style="font-weight:500;color:var(--mut);font-size:12px">(${Math.min(b.s,b.lo.k)} من ${b.lo.k})</small></b></div><div class="trk"><i data-k="bs${j}.send" data-a="width" data-v="${b.send*100}"></i></div></div>
+    <div class="pl"><span class="pl2 ${b.even?"y":"n"}">${b.even?"تُقسم بالتساوي":"غير متساوية"}</span>${b.p?`<span class="pl2 go">${b.p*SEL.fmt} مباراة إضافية</span>`:""}</div></div>`;
+  }).join("");
+}
+
+function results(c){
+  const n=SEL.n,add=c.total-CUR,bt=SEL.bt?c.tiers[SEL.bt-1].st.fl:null;
+  let h=`<div class="kp">
+  <div class="k big rise" style="--d:.02s"><b>${cu("clubs",c.total,"int")}</b><span>ناديًا في الهرم · ${n} درجات تحت دوري روشن</span></div>
+  <div class="k rise ${add>0?"pos":add<0?"neg":""}" style="--d:.07s"><b>${cu("add",add,"sgn")}</b><span>مقارنة بالحالي (${CUR})</span></div>
+  <div class="k rise ${SEL.afl?"":"gold"}" style="--d:.12s"><b>${cu("afl",Math.max(0,add),"int")}</b><span>${SEL.afl?`ناديًا من الهواة مطلوبة (${add>0?(add/AFL*100).toFixed(1):0}٪ من ${fm(AFL)})`:"مقعدًا شاغرًا بدون الهواة"}</span></div>
+  <div class="k rise" style="--d:.17s"><b>${c.nat}<small>من ${n}</small></b><span>درجات وطنية (مجموعة واحدة)</span></div>
+  <div class="k w2 gold rise" style="--d:.22s"><b>${bt?`${cu("bt",bt[1]/1000,"ak")}<small>ألف ريال</small>`:"—"}</b><span>${bt?`طيران فريق (ب) في الموسم (${fm(bt[0]/1000)}–${fm(bt[2]/1000)})`:"فرق (ب): غير مفعّلة"}</span></div>
+  <div class="k x2 rise" style="--d:.27s"><b>${cu("extra",c.extra,"int")}</b><span>مباريات ملحق إضافية في الموسم (${c.PP} ${c.PP===1?"مقعد":"مقاعد"} بملحق)</span></div></div>`;
+  h+=`<div class="dsec rise" style="--d:.1s"><h2>شكل الهرم</h2><p>عدد الأندية والمجموعات في كل درجة، وبين كل درجتين مقاعد الصعود والهبوط.</p>${pyramid(c)}${SEL.bt?`<p class="hint" style="text-align:center">الدائرة <b style="color:#8a5a00">ب</b> = الدرجة التي تدخل منها فرق (ب)</p>`:""}</div>`;
+  h+=`<div class="dsec rise" style="--d:.15s"><h2>السفر في كل درجة</h2><p>لكل نادٍ في الموسم. الأشرطة تقارن الدرجات ببعضها.</p><div class="tg">${tierCards(c)}</div></div>`;
+  h+=`<div class="dsec rise" style="--d:.2s"><h2>الصعود والهبوط</h2><p>المنطقة الخضراء في المقياس = المعيار 6–20٪ من أندية الدرجة؛ خارجها يظهر المؤشر برتقالياً.</p><div class="bg">${boundCards(c)}</div>
+  <div class="tot"><div><b>${c.P}</b><span>إجمالي المقاعد</span></div><div><b>${c.P-c.PP}</b><span>مباشر (${c.P?Math.round((c.P-c.PP)/c.P*100):100}٪)</span></div><div><b>${c.PP}</b><span>بملحق</span></div><div><b>${c.extra}</b><span>مباريات إضافية في الموسم</span></div></div></div>`;
+  h+=`<details class="how rise" style="--d:.25s"><summary>كيف تُحسب الأرقام؟</summary><div class="note">
    • المسافات: مسافة السيارة (قوقل مابس، وبعض الأزواج مقدّرة) بين محافظات المجموعة الواحدة؛ المتوسط على كل أزواج المحافظات.<br>
    • سفر الموسم: 30 × متوسط مسافة المجموعة (مرّة واحدة لكل ناد في المجموعة، وتُؤخذ المجموعات بوزن متساوٍ).<br>
    • الطيران: كل محافظة تُنسب لأقرب مطار؛ الرحلة طيران إذا كانت بالسيارة ساعتين فأكثر ومطارا الطرفين مختلفان. التكلفة = 15 رحلة خارجية × 30 شخصاً × ذهاب وإياب × متوسط سعر التذكرة على أزواج المجموعة (0 للأزواج غير المطارة). النطاق الأدنى والأعلى = من ×0.79 إلى ×1.26 حسب مصدر السعر.<br>
@@ -170,17 +395,58 @@ function results(){
    • الفرق السكاني يظهر فقط عند توزيع المناطق بنفسك.</div></details>`;
   return h;
 }
-function render(){norm();$("#ctl").innerHTML=ctl();$("#res").innerHTML=results();bind();save();}
+
+let FIRST=true;
+let COMPACT=innerWidth<700;
+addEventListener('resize',()=>{const m=innerWidth<700;if(m!==COMPACT&&DB){COMPACT=m;render()}});
+function post(){
+  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("#res .cu").forEach(el=>{
+    const key=el.dataset.k,to=+el.dataset.v,f=FMT[el.dataset.f],from=PREV[key];PREV[key]=to;
+    if(from==null||from===to||calm)return;
+    const t0=performance.now();(function step(t){const p=Math.min(1,(t-t0)/650),e=1-Math.pow(1-p,3);el.textContent=f(from+(to-from)*e);if(p<1)requestAnimationFrame(step)})(t0);
+  });
+  document.querySelectorAll("#res [data-a]").forEach(el=>{
+    const key=el.dataset.k,props=el.dataset.a.split(","),vals=el.dataset.v.split(",").map(Number),prev=PW[key];PW[key]=vals;
+    if(calm){props.forEach((p,i)=>el.style[p]=vals[i]+"%");return}
+    props.forEach((p,i)=>el.style[p]=(prev?prev[i]:(p==="width"?0:vals[i]))+"%");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>props.forEach((p,i)=>el.style[p]=vals[i]+"%")));
+  });
+}
+function render(){
+  norm();
+  const af=document.activeElement,fid=af&&af.dataset&&af.dataset.fid,c=compute();
+  $("#ctl").innerHTML=ctl(c);
+  const res=$("#res");res.innerHTML=results(c);
+  if(FIRST){res.classList.add("intro");setTimeout(()=>res.classList.remove("intro"),1400);FIRST=false}
+  post();save();
+  if(fid){const e=document.querySelector('[data-fid="'+fid.replace(/"/g,'\\"')+'"]');if(e&&!e.disabled)e.focus({preventScroll:true})}
+}
+function setId(id,v){
+  const [f,i]=id.split(".");const ix=+i;v=Math.round(+v);if(!isFinite(v))return;
+  if(f==="k")SEL.k[ix]=clamp(v,1,SEL.m[ix]==="reg"?13:60);
+  else if(f==="s")SEL.sl[ix]=clamp(v,0,999);
+  else if(f==="p")SEL.pl[ix]=clamp(v,0,Math.max(0,Math.round(SEL.sl[ix])));
+}
+function curVal(id){const [f,i]=id.split(".");return f==="k"?SEL.k[+i]:f==="s"?SEL.sl[+i]:SEL.pl[+i]}
 function bind(){
-  const on=(sel,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener("change",()=>{fn(e);render();}));
-  on("[data-f]",e=>{const f=e.dataset.f;SEL[f]=f==="afl"?(e.checked?1:0):+e.value;});
-  on("[data-k]",e=>{SEL.k[+e.dataset.k]=+e.value||1;});
-  on("[data-m]",e=>{const i=+e.dataset.m;SEL.m[i]=e.value;SEL.as[i]=null;});
-  on("[data-a]",e=>{const[i,r]=e.dataset.a.split(".").map(Number);SEL.as[i][r]=+e.value;});
-  on("[data-s]",e=>{SEL.sl[+e.dataset.s]=Math.max(0,Math.round(+e.value||0));});
-  on("[data-p]",e=>{SEL.pl[+e.dataset.p]=Math.max(0,Math.round(+e.value||0));});
-  const r=$("#reset");if(r)r.onclick=()=>{SEL=defaults();history.replaceState(null,"",location.pathname);render();};
-  const cl=$("#copyLink");if(cl)cl.onclick=()=>{save();const m=$("#msg");(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>m.textContent="تم نسخ الرابط ✓",()=>m.textContent="انسخ الرابط من شريط العنوان");};
+  const ctlEl=$("#ctl");
+  ctlEl.addEventListener("click",e=>{
+    const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const a=b.dataset.act;
+    if(a==="n")SEL.n=+b.dataset.v;
+    else if(a==="afl")SEL.afl=SEL.afl?0:1;
+    else if(a==="bt")SEL.bt=+b.dataset.v;
+    else if(a==="m"){const i=+b.dataset.i;if(SEL.m[i]!==b.dataset.v){SEL.m[i]=b.dataset.v;SEL.as[i]=null}}
+    else if(a==="st"){setId(b.dataset.id,curVal(b.dataset.id)+ +b.dataset.d)}
+    else if(a==="rg"){const i=+b.dataset.i,r=+b.dataset.r,k=SEL.k[i];SEL.as[i][r]=(Math.min(SEL.as[i][r],k-1)+1)%k}
+    else if(a==="fmt")SEL.fmt=+b.dataset.v;
+    else if(a==="reset"){SEL=defaults();history.replaceState(null,"",location.pathname)}
+    else if(a==="copy"){save();const m=$("#msg");(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>{m.textContent="تم نسخ الرابط ✓"},()=>{m.textContent="انسخ الرابط من شريط العنوان"});return}
+    render();
+  });
+  ctlEl.addEventListener("change",e=>{const i=e.target.closest("[data-in]");if(!i)return;setId(i.dataset.in,i.value===""?curVal(i.dataset.in):i.value);render()});
+  document.querySelectorAll('#jump [data-j]').forEach(b=>b.addEventListener('click',()=>{document.getElementById(b.dataset.j).scrollIntoView({behavior:'smooth',block:'start'})}));
+  ctlEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-in]")){e.target.blur()}});
 }
 function save(){try{const s=JSON.parse(JSON.stringify(SEL));history.replaceState(null,"","#"+encodeURIComponent(JSON.stringify(s)));}catch(e){}}
 function load(){try{const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const o=JSON.parse(h),d=defaults();
@@ -189,7 +455,7 @@ function load(){try{const h=decodeURIComponent(location.hash.slice(1));if(!h)ret
   if(Array.isArray(o.as))o.as.forEach((a,i)=>{if(i<5&&Array.isArray(a)&&a.length===13){const x=a.map(Number);x.k=d.k[i];d.as[i]=x}});
   SEL=d;}catch(e){}}
 window.__designer={get SEL(){return SEL},set SEL(v){SEL=v},render,compute,stats,groupsFor,get DB(){return DB}};
-fetch("designer_data.json?v=20261222",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DB=d;SEL=defaults();load();render();})
+fetch("designer_data.json?v=20261223",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DB=d;SEL=defaults();load();bind();render();})
  .catch(e=>{$("#ctl").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>';});
 })();
 </script>
