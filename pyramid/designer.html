@@ -3,7 +3,7 @@
 <title>مصمّم الهرم — مشروع إعادة هيكلة مسابقات الكبار</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261230">
+<link rel="stylesheet" href="style.css?v=20261231">
 <style>
 :root{--g9:#0a3324;--g8:#0b3d2e;--g7:#006C35;--g5:#2f9e66;--g3:#8fd0ad;--g1:#eaf5ee;--gold:#d9a521;--gold2:#b38600;--ink:#14231c;--mut:#5f7167;--ln:#e0ece5;--card:#fff;--r:22px;--sh:0 1px 2px #0a33240d,0 10px 30px -12px #0a332433}
 body{background:#f6faf7!important;color:var(--ink)}
@@ -205,7 +205,7 @@ main.dz{max-width:1280px}
 </div></main>
 <div class="jump" id="jump" role="navigation" aria-label="التنقل داخل الصفحة"><button type="button" data-j="ctl">⚙ التحكم</button><button type="button" data-j="res">النتائج ↓</button></div>
 <script>window.PAGE="designer"</script>
-<script src="app.js?v=20261230"></script>
+<script src="app.js?v=20261231"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -471,17 +471,6 @@ function results(c){
   h+=`<div class="dsec rise" style="--d:.15s"><h2>السفر في كل درجة</h2><p>لكل نادٍ في الموسم. الأشرطة تقارن الدرجات ببعضها.</p><div class="tg">${tierCards(c)}</div></div>`;
   h+=`<div class="dsec rise" style="--d:.2s"><h2>الصعود والهبوط</h2><p>المنطقة الخضراء في المقياس = المعيار 6–20٪ من أندية الدرجة؛ خارجها يظهر المؤشر برتقالياً.</p>${leagueMap(c)}<div class="bg">${boundCards(c)}</div>
   <div class="tot"><div><b>${c.P}</b><span>إجمالي المقاعد</span></div><div><b>${c.P-c.PP}</b><span>مباشر (${c.P?Math.round((c.P-c.PP)/c.P*100):100}٪)</span></div><div><b>${c.PP}</b><span>بملحق</span></div><div><b>${c.extra}</b><span>مباريات إضافية في الموسم</span></div></div></div>`;
-  h+=`<details class="how rise" style="--d:.25s"><summary>كيف تُحسب الأرقام؟</summary><div class="note">
-   • المسافات: مسافة السيارة (قوقل مابس، وبعض الأزواج مقدّرة) بين محافظات المجموعة الواحدة؛ المتوسط على كل أزواج المحافظات.<br>
-   • سفر الموسم: 30 × متوسط مسافة المجموعة (مرّة واحدة لكل ناد في المجموعة، وتُؤخذ المجموعات بوزن متساوٍ).<br>
-   • الطيران: كل محافظة تُنسب لأقرب مطار؛ الرحلة طيران إذا كانت بالسيارة ساعتين فأكثر ومطارا الطرفين مختلفان. التكلفة = 15 رحلة خارجية × 30 شخصاً × ذهاب وإياب × متوسط سعر التذكرة على أزواج المجموعة (0 للأزواج غير المطارة). النطاق الأدنى والأعلى = من ×0.79 إلى ×1.26 حسب مصدر السعر.<br>
-   • التجميع التلقائي: تجميع جغرافي بسيط (k-means) لمحافظات المملكة الـ166 على عدد المجموعات الذي تكتبه؛ ولا يضمن تساوي الأحجام. «أوزّع المناطق بنفسي» تضع كل منطقة إدارية كاملة في مجموعة.<br>
-   • فرق (ب): تكلفتها = تكلفة طيران نادٍ واحد في الدرجة التي تدخل منها.<br>
-   • الفرق السكاني يظهر فقط عند توزيع المناطق بنفسك.</div></details>`;
-  h+=`<details class="how rise" style="--d:.3s"><summary>أندية الهواة: من أين الرقم ${fm(AFL)}؟</summary><div class="note">
-   عدد الفرق في الروابط الفرعية (ملف الاتحاد). الرقم المستخدم = الموسم الحالي لـ${AMA.length-AFL_OPEN} روابط أغلقت التسجيل (${fm(AFL_REG)} فريقاً)، وفي ${AFL_OPEN} روابط ما زال التسجيل مفتوحاً فيها يُؤخذ رقم الموسم الماضي (${fm(AFL-AFL_REG)} فريقاً). الموسم الماضي كاملاً كان ${fm(AFL_LAST)}.
-   <div class="scroll" style="margin-top:8px"><table style="min-width:0;font-size:13px"><thead><tr><th>الرابطة الفرعية</th><th>الموسم الماضي</th><th>الموسم الحالي</th></tr></thead><tbody>${AMA.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]==null?"التسجيل متاح (يُحسب الماضي)":r[2]}</td></tr>`).join("")}</tbody></table></div>
-   <span>ملاحظة: القصيم 0 والرياض 34 في الملف، وقد تكون أرقاماً ناقصة. عدّلها في المصفوفة AMA أعلى الصفحة.</span></div></details>`;
   return h;
 }
 
@@ -551,7 +540,7 @@ function load(){try{const h=decodeURIComponent(location.hash.slice(1));if(!h)ret
     if(Number.isFinite(x.E)&&x.E>=0)p.E=Math.round(x.E);if(x.f==="lg"||x.f==="ko")p.f=x.f;if(x.lg===1||x.lg===2)p.lg=x.lg;if(x.fs===0||x.fs===1)p.fs=x.fs;if([0,1,2].includes(x.pr))p.pr=x.pr}});
   SEL=d;}catch(e){}}
 window.__designer={get SEL(){return SEL},set SEL(v){SEL=v},render,compute,stats,groupsFor,get DB(){return DB}};
-fetch("designer_data.json?v=20261230",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DB=d;SEL=defaults();load();bind();render();})
+fetch("designer_data.json?v=20261231",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DB=d;SEL=defaults();load();bind();render();})
  .catch(e=>{$("#ctl").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>';});
 })();
 </script>
