@@ -3,7 +3,7 @@
 <title>مصمّم الهرم — مشروع إعادة هيكلة مسابقات الكبار</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229">
+<link rel="stylesheet" href="style.css?v=20261230">
 <style>
 :root{--g9:#0a3324;--g8:#0b3d2e;--g7:#006C35;--g5:#2f9e66;--g3:#8fd0ad;--g1:#eaf5ee;--gold:#d9a521;--gold2:#b38600;--ink:#14231c;--mut:#5f7167;--ln:#e0ece5;--card:#fff;--r:22px;--sh:0 1px 2px #0a33240d,0 10px 30px -12px #0a332433}
 body{background:#f6faf7!important;color:var(--ink)}
@@ -166,6 +166,28 @@ details.how summary{cursor:pointer;font-weight:800;color:var(--g8)}
 details.how .note{margin-top:8px;line-height:1.9;font-size:13.5px;color:#3d5a4b}
 .empty{color:var(--mut);padding:10px 0}
 @media (prefers-reduced-motion:no-preference){.intro .rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}}
+.pcfg{margin-top:10px;padding:12px;background:#f6faf7;border:1px solid #e1eee6;border-radius:14px}
+.pcfg .f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcfg label,.pl3{font-size:12px;color:var(--mut);display:block;margin:0 0 4px;font-weight:500}
+.pl3{margin-top:10px}
+.pcfg .seg{padding:3px}.pcfg .seg.sm button{padding:6px 3px;font-size:12px}
+.mini{border:0;background:#e2f4ea;color:#0a7a43;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700;cursor:pointer;margin-inline-start:4px}
+.pn{margin-top:12px;font-size:12.5px;line-height:1.8;color:#33493f;background:#f6faf7;border-radius:12px;padding:9px 12px}
+.pn b{color:var(--g8)}
+.lm{background:#fbfefc;border:1px solid var(--ln);border-radius:20px;padding:16px 16px 12px;margin:0 0 16px;overflow-x:auto}
+.lms{display:flex;gap:22px;align-items:flex-start;min-width:max-content}
+.lt{text-align:center}.lt b{display:block;font-size:15px;color:var(--g8)}.lt small{display:block;font-size:11.5px;color:var(--mut);margin-bottom:6px}
+.gr{display:flex;gap:4px;align-items:flex-start}
+.gc{display:flex;flex-direction:column;gap:2px}
+.gc i,.lgd i{display:block;font-style:normal;width:25px;height:15px;border-radius:3px;background:#eef3f0;color:#5b6c63;font:700 9.5px/15px Tajawal,sans-serif;text-align:center}
+.gc i.d,.lgd i.d{background:#0a5c38;color:#fff}.gc i.p,.lgd i.p{background:#2fbf8b;color:#fff}.gc i.r,.lgd i.r{background:#c4153a;color:#fff}
+.gc i.dw,.lgd i.dw{background:repeating-linear-gradient(135deg,#0a5c38 0 4px,#4d9a78 4px 8px);color:#fff}
+.gc i.pw{background:repeating-linear-gradient(135deg,#2fbf8b 0 4px,#8fdcbf 4px 8px);color:#fff}
+.gc i.rw{background:repeating-linear-gradient(135deg,#c4153a 0 4px,#e27a90 4px 8px);color:#fff}
+.gc i.mx{background:linear-gradient(135deg,#0a5c38 50%,#2fbf8b 50%);color:#fff}
+.gr .mr{align-self:center;font-size:12px;color:var(--mut);font-weight:700;padding:0 4px}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12px;color:#436254}
+.lgd span{display:flex;align-items:center;gap:6px}.lgd i{width:16px;height:12px}
 @media(max-width:380px){.seg{flex-wrap:wrap}.seg button{white-space:normal}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.trk i,.st i,.rng i,.rng s,.gauge .mk{transition:none}}
@@ -183,7 +205,7 @@ main.dz{max-width:1280px}
 </div></main>
 <div class="jump" id="jump" role="navigation" aria-label="التنقل داخل الصفحة"><button type="button" data-j="ctl">⚙ التحكم</button><button type="button" data-j="res">النتائج ↓</button></div>
 <script>window.PAGE="designer"</script>
-<script src="app.js?v=20261229"></script>
+<script src="app.js?v=20261230"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -191,9 +213,10 @@ const fm=n=>Number(Math.round(n)).toLocaleString("en");
 const TN={2:"الأولى",3:"الثانية",4:"الثالثة",5:"الرابعة",6:"الخامسة"};
 const AMA=[["مكة المكرمة",60,48],["جدة",68,61],["الطائف",20,20],["القنفذة",40,45],["الأحساء",92,92],["الباحة",14,14],["الرياض",34,null],["الشرقية",28,null],["عسير",64,null],["المدينة المنورة",21,null],["الجوف",14,null],["حفر الباطن",20,null],["جازان",225,null],["تبوك",14,null],["نجران",16,null],["القصيم",0,null]];
 const AFL=AMA.reduce((s,r)=>s+(r[2]==null?r[1]:r[2]),0),AFL_OPEN=AMA.filter(r=>r[2]==null).length,AFL_REG=AMA.reduce((s,r)=>s+(r[2]||0),0),AFL_LAST=AMA.reduce((s,r)=>s+r[1],0),CUR=151,KS=[.79,1,1.26],TRIPS=15,PEOPLE=30;
-let DB=null,SEL=null,CACHE={};
+let DB=null,SEL=null,CACHE={},LASTC=null;
+const PO=()=>({E:0,f:"ko",lg:1,fs:0,pr:0});
 const defaults=()=>({n:4,k:[1,2,5,13,13],m:["auto","auto","auto","auto","auto"],as:[null,null,null,null,null],afl:1,bt:0,
-  sl:[2,5,13,13,13],pl:[0,0,0,0,0],fmt:1});
+  sl:[2,5,13,13,13],pl:[0,0,0,0,0],fmt:1,po:[PO(),PO(),PO(),PO(),PO()]});
 /* ---- geometry ---- */
 function kmeans(k){const key="k"+k;if(CACHE[key])return CACHE[key];
   const N=DB.n.length,la=DB.lat,lo=DB.lon.map(x=>x*0.91);
@@ -238,6 +261,29 @@ function regionGap(ti){ if(SEL.m[ti]!=="reg"||!SEL.as[ti])return null;
   DB.regions.forEach((r,i)=>{const g=Math.min(SEL.as[ti][i],k-1);s[g]+=r.pop;has[g]=true});
   const v=s.filter((x,i)=>has[i]);return v.length>1?Math.max(...v)/Math.min(...v):1;}
 
+/* ---- playoffs ---- */
+const ov=(a1,a2,b1,b2)=>Math.max(0,Math.min(a2,b2)-Math.max(a1,b1)+1);
+/* وصف الفرق: الترتيب العام يبدأ بالمركز 1 من كل المجموعات ثم المركز 2 ... (bot = عدد مراكز المجموعة لعدّها من الأسفل) */
+function rk(from,cnt,k,bot){
+  if(cnt<=0)return "—";if(k<1)k=1;const parts=[];let r=from+1;const end=from+cnt;
+  while(r<=end){const q=Math.ceil(r/k),st=(q-1)*k+1,en=q*k,c=Math.min(end,en)-r+1,pos=bot?bot-q+1:q,w=bot?"أسوأ":"أفضل";
+    let t;
+    if(k===1)t=c===1?`المركز ${pos}`:`المراكز ${pos}`;
+    else if(r===st&&c===k)t=`المركز ${pos} من كل مجموعة`;
+    else if(r===st)t=`${w} ${c} من المركز ${pos}`;
+    else if(r+c-1===en)t=`الباقون (${c}) من المركز ${pos}`;
+    else t=`${c} من المركز ${pos}`;
+    parts.push(t);r+=c;}
+  return parts.join(" + ");
+}
+function koPlan(E,p,L,fs){
+  const rs=[];let t=E;
+  while(t>p&&t>1){const m=Math.min(Math.floor(t/2),t-p);if(m<1)break;rs.push({t,m,bye:t-2*m});t-=m;}
+  rs.forEach((r,i)=>{const last=i===rs.length-1;r.legs=last&&fs&&L===2?1:L;
+    r.name=p===1?(r.t<=2?"النهائي":r.t<=4?"نصف النهائي":r.t<=8?"ربع النهائي":r.t<=16?"دور الـ16":`دور الـ${r.t}`):`دور الـ${r.t}`;});
+  return rs;
+}
+const PRN=["الأعلى تصنيفاً يقابل الأدنى","قرعة مفتوحة","داخل المجموعة نفسها (الثاني ضد الثالث…)"];
 /* ---- model ---- */
 function norm(){const n=SEL.n;SEL.k[0]=1;SEL.m[0]="auto";
   for(let i=1;i<n;i++){let k=Math.round(SEL.k[i]);if(!(k>=1))k=1;if(k>60)k=60;if(SEL.m[i]==="reg"&&k>13)k=13;SEL.k[i]=k;
@@ -254,8 +300,19 @@ function compute(){
   if(SEL.afl)bs.push({lbl:`الهواة ← T${tiers[n-1].t}`,lo:{t:0,k:tiers[n-1].k,clubs:AFL},up:tiers[n-1],idx:n-1,afl:true});
   bs.forEach(b=>{b.s=Math.max(0,Math.round(SEL.sl[b.idx]));b.p=Math.min(b.s,Math.max(0,Math.round(SEL.pl[b.idx])));
     b.shUp=b.s/b.up.clubs*100;b.shLo=b.afl?null:b.s/b.lo.clubs*100;
-    b.send=b.lo.k?Math.min(b.s,b.lo.k)/b.lo.k:1;b.even=b.lo.k?b.s%b.lo.k===0:true;});
-  const P=bs.reduce((s,b)=>s+b.s,0),PP=bs.reduce((s,b)=>s+b.p,0),extra=PP*SEL.fmt;
+    b.send=b.lo.k?Math.min(b.s,b.lo.k)/b.lo.k:1;b.even=b.lo.k?b.s%b.lo.k===0:true;
+    const po=Object.assign(PO(),SEL.po&&SEL.po[b.idx]||{});b.cfg=po;
+    b.d=b.s-b.p;b.kL=b.afl?1:Math.max(1,b.lo.k);
+    b.maxE=Math.max(b.p,b.lo.clubs-b.d);
+    const auto=b.p?(SEL.fmt===3?4:2)*b.p:0;
+    b.E=b.p?clamp(po.E>0?po.E:auto,b.p,b.maxE):0;b.eAuto=!(po.E>0);
+    if(!b.p){b.rounds=[];b.mt=0}
+    else if(po.f==="lg"){const m=b.E*(b.E-1)/2;b.rounds=[{name:"دوري مصغّر",t:b.E,m,legs:po.lg}];b.mt=m*po.lg}
+    else{b.rounds=koPlan(b.E,b.p,po.lg,po.fs);b.mt=b.rounds.reduce((s,r)=>s+r.m*r.legs,0)}
+    b.txtD=b.d?(b.afl?`أفضل ${b.d} من الهواة`:rk(0,b.d,b.kL)):"لا يوجد";
+    b.txtP=b.p?(b.afl?`أفضل ${b.E} بعد المباشرين من الهواة`:rk(b.d,b.E,b.kL)):"";
+    b.txtR=b.s?rk(0,b.s,b.up.k||1,b.up.clubs/(b.up.k||1)):"—";});
+  const P=bs.reduce((s,b)=>s+b.s,0),PP=bs.reduce((s,b)=>s+b.p,0),extra=bs.reduce((s,b)=>s+b.mt,0);
   const nat=tiers.filter(t=>t.k===1).length;
   return {tiers,total,bs,P,PP,extra,nat};
 }
@@ -275,6 +332,15 @@ const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 
 function stepper(id,val,min,max,lbl){
   return `<div class="stp" role="group" aria-label="${lbl}"><button type="button" data-act="st" data-id="${id}" data-d="-1" data-fid="${id}-" aria-label="إنقاص ${lbl}"${val<=min?" disabled":""}>−</button><input type="number" inputmode="numeric" min="${min}" max="${max}" value="${val}" data-in="${id}" data-fid="${id}=" aria-label="${lbl}"><button type="button" data-act="st" data-id="${id}" data-d="1" data-fid="${id}+" aria-label="زيادة ${lbl}"${val>=max?" disabled":""}>+</button></div>`;
+}
+function pcfg(b){
+  const i=b.idx,o=b.cfg,sg=(act,items,cur,tag)=>`<div class="seg sm" role="group">${items.map(([v,l])=>`<button type="button" data-act="${act}" data-i="${i}" data-v="${v}" data-fid="${act}${i}.${v}" aria-pressed="${String(cur)===String(v)}">${l}</button>`).join("")}</div>`;
+  let h=`<div class="pcfg"><div class="f"><div><label>المشاركون في الملحق${b.eAuto?"":` <button type="button" class="mini" data-act="pea" data-i="${i}" data-fid="pea${i}">↺ تلقائي</button>`}</label>${stepper("e."+i,b.E,b.p,b.maxE,"عدد المشاركين في ملحق "+nm(b.lo.t))}</div>
+  <div><label>نظام الملحق</label>${sg("pf",[["ko","إقصاء"],["lg","دوري مصغّر"]],o.f)}</div></div>
+  <div class="f" style="margin-top:8px"><div><label>مباريات كل مواجهة</label>${sg("plg",[[1,"مباراة"],[2,"ذهاب وإياب"]],o.lg)}</div>${o.f==="ko"&&o.lg===2?`<div><label>النهائي</label>${sg("pfs",[[0,"ذهاب وإياب"],[1,"مباراة"]],o.fs)}</div>`:"<div></div>"}</div>`;
+  if(o.f==="ko")h+=`<label class="pl3">من يقابل من؟</label>${sg("ppr",[[0,"تصنيف"],[1,"قرعة"],[2,"نفس المجموعة"]],o.pr)}`;
+  h+=`<p class="hint"><b>يلعبون:</b> ${b.txtP}</p></div>`;
+  return h;
 }
 function ctl(c){
   const n=SEL.n;let h="";
@@ -305,10 +371,9 @@ function ctl(c){
   /* 3 promotion / relegation */
   h+=`<div class="cp"><div class="ph"><b>3</b><h3>الصعود والهبوط</h3></div>`;
   c.bs.forEach(b=>{
-    h+=`<div class="bnd"><div class="h">${nm(b.lo.t)} ⇅ ${nm(b.up.t)}<em>↑ ${b.shLo==null?"—":b.shLo.toFixed(1)+"٪"} · ↓ ${b.shUp.toFixed(1)}٪</em></div><div class="f"><div><label>المقاعد</label>${stepper("s."+b.idx,b.s,0,999,"مقاعد "+nm(b.lo.t))}</div><div><label>منها بملحق</label>${stepper("p."+b.idx,b.p,0,b.s,"ملحق "+nm(b.lo.t))}</div></div></div>`;
+    h+=`<div class="bnd"><div class="h">${nm(b.lo.t)} ⇅ ${nm(b.up.t)}<em>↑ ${b.shLo==null?"—":b.shLo.toFixed(1)+"٪"} · ↓ ${b.shUp.toFixed(1)}٪</em></div><div class="f"><div><label>المقاعد</label>${stepper("s."+b.idx,b.s,0,999,"مقاعد "+nm(b.lo.t))}</div><div><label>منها بملحق</label>${stepper("p."+b.idx,b.p,0,b.s,"ملحق "+nm(b.lo.t))}</div></div>${b.p?pcfg(b):""}</div>`;
   });
-  h+=`<span class="lb" style="margin-top:6px">شكل الملحق</span><div class="seg sm" role="group" aria-label="شكل الملحق"><button type="button" data-act="fmt" data-v="1" data-fid="fmt1" aria-pressed="${SEL.fmt===1}">مباراة نهائية</button><button type="button" data-act="fmt" data-v="3" data-fid="fmt3" aria-pressed="${SEL.fmt===3}">نصف نهائي ونهائي</button></div>
-  <p class="hint">المقاعد: عدد الصاعدين من الدرجة الأدنى (ونفس العدد يهبط). الباقي صعود مباشر بترتيب الدوري.</p></div>
+  h+=`<p class="hint">المقاعد: عدد الصاعدين من الدرجة الأدنى (ونفس العدد يهبط). الباقي صعود مباشر بترتيب الدوري.</p></div>
   <div class="acts"><button type="button" class="btn main" data-act="copy" data-fid="copy">🔗 نسخ رابط تصميمي</button><button type="button" class="btn" data-act="reset" data-fid="reset">↺ ابدأ من جديد</button><span id="msg" role="status"></span></div>`;
   return h;
 }
@@ -360,6 +425,23 @@ function tierCards(c){
   }).join("");
 }
 
+function leagueMap(c){
+  const cap=5,cols=[];
+  c.tiers.forEach((t,i)=>{
+    const gsz=Math.round(t.clubs/t.k),k=t.k,upb=i>0?c.bs[i-1]:null,dn=c.bs[i]||null;
+    let cells="";
+    for(let q=1;q<=gsz;q++){
+      const a=(q-1)*k+1,z=q*k;let cl="";
+      const cr=dn?ov(1,dn.s,(gsz-q)*k+1,(gsz-q+1)*k):0;
+      const cd=upb?ov(1,upb.d,a,z):0,cp=upb?ov(upb.d+1,upb.d+upb.E,a,z):0;
+      if(cr)cl=cr===k?"r":"rw";else if(cd&&cp)cl="mx";else if(cd)cl=cd===k?"d":"dw";else if(cp)cl=cp===k?"p":"pw";
+      cells+=`<i class="${cl}">${q}</i>`;
+    }
+    const sh=Math.min(k,cap);
+    cols.push(`<div class="lt"><b>T${t.t}</b><small>${k===1?"مجموعة واحدة":k+" مجموعات"}</small><div class="gr">${Array.from({length:sh},()=>`<div class="gc">${cells}</div>`).join("")}${k>cap?`<span class="mr">+${k-cap}</span>`:""}</div></div>`);
+  });
+  return `<div class="lm"><div class="lms">${cols.join("")}</div><div class="lgd"><span><i class="d"></i>صعود مباشر</span><span><i class="p"></i>ملحق الصعود</span><span><i class="r"></i>هبوط مباشر</span><span><i class="dw"></i>مخطّط = «أفضل N» من ذلك المركز بين المجموعات</span></div></div>`;
+}
 function boundCards(c){
   const gauge=(key,v)=>{const mk=v==null?"":`<div class="gauge"><div class="z" style="inset-inline-start:${6/30*100}%;width:${14/30*100}%"></div><div class="mk${v<6||v>20?" w":""}" data-k="${key}" data-a="insetInlineStart" data-v="${Math.min(v,30)/30*100}"></div></div>`;return mk};
   return c.bs.map((b,j)=>{
@@ -371,7 +453,8 @@ function boundCards(c){
     <div class="gg"><div class="r"><span>↓ يهبط من الدرجة الأعلى (${nm(b.up.t)})</span><b class="${warnUp?"w":""}">${b.shUp.toFixed(1)}٪</b></div>${gauge("g"+j+"u",b.shUp)}</div>
     <div class="gg"><div class="r"><span>↑ يصعد من الدرجة الأدنى (${nm(b.lo.t)})</span><b class="${warnLo?"w":""}">${b.shLo==null?"—":b.shLo.toFixed(1)+"٪"}</b></div>${gauge("g"+j+"l",b.shLo)}</div>
     <div class="gg"><div class="r"><span>مجموعات ترسل صاعدًا</span><b>${Math.round(b.send*100)}٪ <small style="font-weight:500;color:var(--mut);font-size:12px">(${Math.min(b.s,b.lo.k)} من ${b.lo.k})</small></b></div><div class="trk"><i data-k="bs${j}.send" data-a="width" data-v="${b.send*100}"></i></div></div>
-    <div class="pl"><span class="pl2 ${b.even?"y":"n"}">${b.even?"تُقسم بالتساوي":"غير متساوية"}</span>${b.p?`<span class="pl2 go">${b.p*SEL.fmt} مباراة إضافية</span>`:""}</div></div>`;
+    <div class="pl"><span class="pl2 ${b.even?"y":"n"}">${b.even?"تُقسم بالتساوي":"غير متساوية"}</span>${b.p?`<span class="pl2 go">${b.mt} مباراة إضافية</span>`:""}</div>
+    <div class="pn"><div><b>صعود مباشر (${b.d}):</b> ${b.txtD}</div>${b.p?`<div><b>ملحق (${b.p} ${b.p===1?"مقعد":"مقاعد"}، ${b.E} مشاركاً):</b> ${b.txtP}</div><div><b>الشكل:</b> ${b.rounds.map(r=>`${r.name}: ${r.m} ${r.m===1?"مباراة":"مباريات"}${r.legs===2?" (ذهاب وإياب)":""}`).join(" ← ")}${b.cfg.f==="ko"?` · ${PRN[b.cfg.pr]}`:""}</div>`:""}<div><b>هبوط (${b.s}):</b> ${b.txtR}</div></div></div>`;
   }).join("");
 }
 
@@ -386,7 +469,7 @@ function results(c){
   <div class="k x2 rise" style="--d:.27s"><b>${cu("extra",c.extra,"int")}</b><span>مباريات ملحق إضافية في الموسم (${c.PP} ${c.PP===1?"مقعد":"مقاعد"} بملحق)</span></div></div>`;
   h+=`<div class="dsec rise" style="--d:.1s"><h2>شكل الهرم</h2><p>عدد الأندية والمجموعات في كل درجة، وبين كل درجتين مقاعد الصعود والهبوط.</p>${pyramid(c)}${SEL.bt?`<p class="hint" style="text-align:center">الدائرة <b style="color:#8a5a00">ب</b> = الدرجة التي تدخل منها فرق (ب)</p>`:""}</div>`;
   h+=`<div class="dsec rise" style="--d:.15s"><h2>السفر في كل درجة</h2><p>لكل نادٍ في الموسم. الأشرطة تقارن الدرجات ببعضها.</p><div class="tg">${tierCards(c)}</div></div>`;
-  h+=`<div class="dsec rise" style="--d:.2s"><h2>الصعود والهبوط</h2><p>المنطقة الخضراء في المقياس = المعيار 6–20٪ من أندية الدرجة؛ خارجها يظهر المؤشر برتقالياً.</p><div class="bg">${boundCards(c)}</div>
+  h+=`<div class="dsec rise" style="--d:.2s"><h2>الصعود والهبوط</h2><p>المنطقة الخضراء في المقياس = المعيار 6–20٪ من أندية الدرجة؛ خارجها يظهر المؤشر برتقالياً.</p>${leagueMap(c)}<div class="bg">${boundCards(c)}</div>
   <div class="tot"><div><b>${c.P}</b><span>إجمالي المقاعد</span></div><div><b>${c.P-c.PP}</b><span>مباشر (${c.P?Math.round((c.P-c.PP)/c.P*100):100}٪)</span></div><div><b>${c.PP}</b><span>بملحق</span></div><div><b>${c.extra}</b><span>مباريات إضافية في الموسم</span></div></div></div>`;
   h+=`<details class="how rise" style="--d:.25s"><summary>كيف تُحسب الأرقام؟</summary><div class="note">
    • المسافات: مسافة السيارة (قوقل مابس، وبعض الأزواج مقدّرة) بين محافظات المجموعة الواحدة؛ المتوسط على كل أزواج المحافظات.<br>
@@ -421,7 +504,7 @@ function post(){
 }
 function render(){
   norm();
-  const af=document.activeElement,fid=af&&af.dataset&&af.dataset.fid,c=compute();
+  const af=document.activeElement,fid=af&&af.dataset&&af.dataset.fid,c=compute();LASTC=c;
   $("#ctl").innerHTML=ctl(c);
   const res=$("#res");res.innerHTML=results(c);
   if(FIRST){res.classList.add("intro");setTimeout(()=>res.classList.remove("intro"),1400);FIRST=false}
@@ -433,8 +516,9 @@ function setId(id,v){
   if(f==="k")SEL.k[ix]=clamp(v,1,SEL.m[ix]==="reg"?13:60);
   else if(f==="s")SEL.sl[ix]=clamp(v,0,999);
   else if(f==="p")SEL.pl[ix]=clamp(v,0,Math.max(0,Math.round(SEL.sl[ix])));
+  else if(f==="e")SEL.po[ix].E=clamp(v,1,999);
 }
-function curVal(id){const [f,i]=id.split(".");return f==="k"?SEL.k[+i]:f==="s"?SEL.sl[+i]:SEL.pl[+i]}
+function curVal(id){const [f,i]=id.split(".");return f==="k"?SEL.k[+i]:f==="s"?SEL.sl[+i]:f==="e"?(LASTC&&LASTC.bs[+i]?LASTC.bs[+i].E:1):SEL.pl[+i]}
 function bind(){
   const ctlEl=$("#ctl");
   ctlEl.addEventListener("click",e=>{
@@ -445,7 +529,11 @@ function bind(){
     else if(a==="m"){const i=+b.dataset.i;if(SEL.m[i]!==b.dataset.v){SEL.m[i]=b.dataset.v;SEL.as[i]=null}}
     else if(a==="st"){setId(b.dataset.id,curVal(b.dataset.id)+ +b.dataset.d)}
     else if(a==="rg"){const i=+b.dataset.i,r=+b.dataset.r,k=SEL.k[i];SEL.as[i][r]=(Math.min(SEL.as[i][r],k-1)+1)%k}
-    else if(a==="fmt")SEL.fmt=+b.dataset.v;
+    else if(a==="pf")SEL.po[+b.dataset.i].f=b.dataset.v;
+    else if(a==="plg")SEL.po[+b.dataset.i].lg=+b.dataset.v;
+    else if(a==="pfs")SEL.po[+b.dataset.i].fs=+b.dataset.v;
+    else if(a==="ppr")SEL.po[+b.dataset.i].pr=+b.dataset.v;
+    else if(a==="pea")SEL.po[+b.dataset.i].E=0;
     else if(a==="reset"){SEL=defaults();history.replaceState(null,"",location.pathname)}
     else if(a==="copy"){save();const m=$("#msg");(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>{m.textContent="تم نسخ الرابط ✓"},()=>{m.textContent="انسخ الرابط من شريط العنوان"});return}
     render();
@@ -459,9 +547,11 @@ function load(){try{const h=decodeURIComponent(location.hash.slice(1));if(!h)ret
   ["n","afl","bt","fmt"].forEach(k=>{if(Number.isFinite(o[k]))d[k]=o[k]});
   ["k","m","sl","pl"].forEach(k=>{if(Array.isArray(o[k]))o[k].forEach((v,i)=>{if(i<5)d[k][i]=v})});
   if(Array.isArray(o.as))o.as.forEach((a,i)=>{if(i<5&&Array.isArray(a)&&a.length===13){const x=a.map(Number);x.k=d.k[i];d.as[i]=x}});
+  if(Array.isArray(o.po))o.po.forEach((x,i)=>{if(i<5&&x&&typeof x==="object"){const p=d.po[i];
+    if(Number.isFinite(x.E)&&x.E>=0)p.E=Math.round(x.E);if(x.f==="lg"||x.f==="ko")p.f=x.f;if(x.lg===1||x.lg===2)p.lg=x.lg;if(x.fs===0||x.fs===1)p.fs=x.fs;if([0,1,2].includes(x.pr))p.pr=x.pr}});
   SEL=d;}catch(e){}}
 window.__designer={get SEL(){return SEL},set SEL(v){SEL=v},render,compute,stats,groupsFor,get DB(){return DB}};
-fetch("designer_data.json?v=20261229",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DB=d;SEL=defaults();load();bind();render();})
+fetch("designer_data.json?v=20261230",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DB=d;SEL=defaults();load();bind();render();})
  .catch(e=>{$("#ctl").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>';});
 })();
 </script>
