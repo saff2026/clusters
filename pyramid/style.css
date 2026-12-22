@@ -242,3 +242,71 @@ body.hasSb #side .hd{background:linear-gradient(135deg,#0a3324,#006C35);padding:
   .lh h1,.lh .sub{text-align:center}
 }
 @media(prefers-reduced-motion:reduce){.sb,body.hasSb{transition:none}}
+
+/* ===== الجولة الثانية: توحيد الشكل وتجميل الصفحات ===== */
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.hasSb header.top .hd .wrap{display:flex;align-items:center;gap:16px}
+.hi{width:62px;height:62px;border-radius:19px;background:#ffffff26;border:1px solid #ffffff40;display:grid;place-items:center;font-size:32px;flex:none;backdrop-filter:blur(4px);box-shadow:0 8px 20px #0003}
+body.hasSb header.top .hd:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 120%,#e6b93a40,transparent 45%),repeating-linear-gradient(135deg,#ffffff08 0 2px,transparent 2px 22px);pointer-events:none}
+body.hasSb header.top .hd .wrap{position:relative;z-index:1}
+.panel>*{animation:fu .45s ease both}
+.panel>*:nth-child(2){animation-delay:.05s}.panel>*:nth-child(3){animation-delay:.1s}.panel>*:nth-child(4){animation-delay:.15s}
+/* مؤشرات */
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 18px}
+.kp>div,.kp>button{position:relative;background:#fff;border:1px solid var(--ln);border-radius:18px;padding:14px 16px 12px;box-shadow:var(--sh);text-align:start;font:inherit;color:inherit;overflow:hidden}
+.kp>div i{position:absolute;inset-inline-end:12px;top:10px;font-style:normal;font-size:20px;opacity:.9}
+.kp b{display:block;font-size:26px;line-height:1.25;color:var(--g6);font-weight:800}
+.kp span{font-size:12.5px;color:var(--muted)}
+.kp>div:after{content:"";position:absolute;inset-inline:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--g6),var(--gold))}
+.kf>button{cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s,border-color .15s;padding:14px 16px}
+.kf>button:hover{transform:translateY(-2px);border-color:#9cc4ad}
+.kf>button.on{background:linear-gradient(135deg,#0a3324,#006C35);color:#fff;border-color:#006C35;box-shadow:0 10px 24px #006c3544}
+.kf>button.on b{color:#fff}.kf>button.on span{color:#cdeedd}
+.kf>button u{display:block;position:absolute;inset-inline-end:14px;top:14px;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 3px #fff}
+.kf>button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.lead{background:#fff;border:1px solid var(--ln);border-inline-start:4px solid var(--g6);border-radius:14px;padding:12px 16px;color:#33493f;font-size:14px;line-height:1.85;box-shadow:var(--sh);margin:0 0 16px}
+.sh{font-size:17px;margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+.sh:before{content:"";width:5px;height:20px;border-radius:3px;background:linear-gradient(var(--g6),var(--gold))}
+.tbar{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;background:#fff;border:1px solid var(--ln);border-radius:16px;padding:12px 14px;box-shadow:var(--sh);margin:0 0 14px}
+.tbar label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:700}
+.tbar label.grow{flex:1;min-width:200px}
+.tbar select,.tbar input{width:100%;min-width:150px;font-weight:500;color:var(--ink);font-size:14.5px}
+/* شارات الدرجات وأرقام الجداول */
+.tb{display:inline-block;padding:2px 11px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.nz{display:inline-block;min-width:26px;text-align:center;padding:1px 6px;border-radius:8px;background:var(--g1);color:var(--g8);font-weight:700;font-size:13px}
+.nz.z{background:none;color:#b3c4ba;font-weight:400}
+.mv{font-weight:700;font-size:13.5px}
+.mbar{height:6px;background:#e9f2ec;border-radius:4px;margin-top:4px;min-width:90px;overflow:hidden}
+.mbar i{display:block;height:100%;background:linear-gradient(90deg,var(--g5),var(--g6));border-radius:4px}
+.mbar.gold i{background:linear-gradient(90deg,#f1d27a,var(--gold))}
+td small.ltr{color:#8aa093;font-size:11.5px;margin-inline-start:4px}
+.hlg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.hlg i{width:160px;height:8px;border-radius:5px;background:linear-gradient(90deg,#e9f4ee,#006C35)}
+.heat td{border-radius:0;font-weight:500}
+.heat th{background:var(--g1)}
+/* مسافة بين مدينتين */
+.pick{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:18px}
+.pick label{display:flex;flex-direction:column;gap:5px;flex:1;min-width:180px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.pick select{font-size:16px;font-weight:700;color:var(--g8);padding:10px 12px}
+.swp{width:46px;height:46px;border-radius:50%;border:1px solid #9cc4ad;background:var(--g1);color:var(--g6);font-size:20px;cursor:pointer;transition:transform .25s,background .15s;flex:none}
+.swp:hover{background:#d4ecdf;transform:rotate(180deg)}
+.route{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0a3324,#006C35 75%,#0a8a47);color:#fff;border-radius:20px;padding:18px 22px;margin:14px 0;box-shadow:0 14px 30px #006c3533}
+.route b{font-size:clamp(17px,2.4vw,24px);font-weight:800;white-space:nowrap}
+.route span{flex:1;height:2px;background:repeating-linear-gradient(90deg,#ffffff88 0 8px,transparent 8px 14px);position:relative;min-width:40px}
+.route span i{position:absolute;inset-inline:0;top:-14px;text-align:center;font-style:normal;font-size:15px}
+.dt .tile{position:relative;padding:18px;border-radius:18px}
+.dt .tile em{position:absolute;inset-inline-end:14px;top:12px;font-style:normal;font-size:24px}
+.dt .tile b{font-size:30px}
+.card.pick{margin:0}
+/* أزرار النسخ */
+button.ghost[data-copy]{font-size:13px;padding:5px 14px;margin-top:4px}
+/* الخريطة: لوحة جانبية ببطاقات */
+body.hasSb #side{background:#f6faf7;font-size:13.5px}
+body.hasSb #side .sec{background:#fff;margin:10px;border:1px solid var(--ln);border-radius:16px;padding:14px;box-shadow:var(--sh)}
+body.hasSb #side .sec h3{display:flex;align-items:center;gap:8px;font-size:14.5px}
+body.hasSb #side .hd{border-radius:0 0 18px 18px}
+.leaflet-control-zoom{border:0!important;box-shadow:var(--sh)!important;border-radius:12px!important;overflow:hidden}
+.leaflet-popup-content-wrapper{border-radius:16px!important;box-shadow:0 12px 30px #0a332433!important}
+.res{border-radius:12px;border:1px solid var(--ln)}
+@media(max-width:900px){.kp b{font-size:22px}.route{padding:14px 16px}.hi{width:50px;height:50px;font-size:26px;border-radius:15px}}
+@media(prefers-reduced-motion:reduce){.panel>*{animation:none}}

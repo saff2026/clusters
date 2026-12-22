@@ -269,7 +269,6 @@ function overBox(){return `<details><summary>أسعار التذاكر الحق�
 function bindOver(re){$("#cApply").addEventListener("click",()=>{COST.over=$("#cOver").value;saveCost();re()})}
 function pClubCost(){
   $("#p-clubcost").innerHTML=`
-  <h2>تكلفة كل نادٍ</h2>
   <div class="card"><div class="row">
     <label>عدد المسافرين <input type="number" id="cPax" value="${COST.pax}" min="1"></label>
     <label>حد الطيران (دقائق بالسيارة) <input type="number" id="cThr" value="${COST.thr}"></label>
@@ -277,7 +276,7 @@ function pClubCost(){
   <p>كم يدفع كل نادٍ في الأولى والثانية والثالثة اليوم، بحسب منافسيه في مجموعته الفعلية. أقرب مطار لكل نادٍ يُحسب بمسافة الطريق إلى مدينة المطار.</p>
   <p class="note">لكل نادٍ: مباريات الخروج عند كل منافس في مجموعته الفعلية؛ ما استغرق ساعتين بالسيارة فأكثر يُحسب 30 شخصاً × 2 × سعر التذكرة. ${copyBtn("t-pc")}</p>
   <div class="row"><label>الدرجة <select id="pcT"><option value="0">الكل</option><option value="2">الأولى</option><option value="3">الثانية</option><option value="4">الثالثة</option></select></label><label>ترتيب <select id="pcS"><option value="t">حسب الدرجة (الأعلى تكلفة أولاً)</option><option value="d">الأعلى تكلفة</option><option value="a">الأقل تكلفة</option><option value="n">الاسم</option></select></label></div>
-  <div id="pcOut"></div>
+  <div class="kp" id="pcK"></div><div id="pcOut"></div>
   ${overBox()}`;
   const upd=()=>{COST.pax=Number($("#cPax").value)||30;COST.thr=Number($("#cThr").value)||0;saveCost();pClubCost()};
   ["#cPax","#cThr"].forEach(x=>$(x).addEventListener("change",upd));
@@ -286,7 +285,9 @@ function pClubCost(){
     const keys=[x=>x.t,x=>x.g,x=>x.club,x=>x.town,x=>x.ap,x=>x.fl,x=>x.bus,x=>x.cost];
     if(pcSort.col!=null){const f=keys[pcSort.col],d=pcSort.dir;r.sort((a,b)=>{const u=f(a),v=f(b);const c=typeof u==="number"?u-v:String(u).localeCompare(String(v),"ar");return (c||a.t-b.t||b.cost-a.cost)*d})}
     else r.sort((a,b)=>S==="t"?(a.t-b.t||b.cost-a.cost):S==="d"?b.cost-a.cost:S==="a"?a.cost-b.cost:a.club.localeCompare(b.club,"ar"));
-    $("#pcOut").innerHTML=tbl("t-pc",["الدرجة","المجموعة","النادي","المدينة","أقرب مطار","رحلات بالطيارة","رحلات بالحافلة (أقل من ساعتين)","التكلفة (ألف ريال)"],r.map(x=>[x.tn,x.g,x.club,x.town,x.ap,x.fl,x.bus?`${x.bus}: ${x.bl.join("، ")}`:"0",fmt(x.cost/1000)]))+`<p class="note">الرحلات بالحافلة هي مباريات الخروج التي تستغرق أقل من ساعتين بالسيارة أو بين بلدتين على مطار واحد، مع أسماء الأندية المنافسة. اضغط على عنوان أي عمود لترتيب الجدول به، واضغط مرة ثانية لعكس الترتيب. متوسط الفئة المعروضة: ${r.length?fmt(r.reduce((s,x)=>s+x.cost,0)/r.length/1000):0} ألف ريال للنادي.</p>`;
+    const mxc=Math.max(0,...r.map(x=>x.cost)),sum=r.reduce((s,x)=>s+x.cost,0),top=r.find(x=>x.cost===mxc);
+    $("#pcK").innerHTML=`<div><i>⚽</i><b>${r.length}</b><span>نادياً في العرض</span></div><div><i>💰</i><b>${fmt(r.length?sum/r.length/1000:0)} ألف</b><span>متوسط تكلفة النادي في الموسم (ريال)</span></div><div><i>🔝</i><b>${fmt(mxc/1000)} ألف</b><span>الأعلى: ${top?top.club:"—"}</span></div><div><i>🧮</i><b>${fmt(sum/1e6,1)} مليون</b><span>المجموع (ريال)</span></div>`;
+    $("#pcOut").innerHTML=tbl("t-pc",["الدرجة","المجموعة","النادي","المدينة","أقرب مطار","رحلات بالطيارة","رحلات بالحافلة (أقل من ساعتين)","التكلفة (ألف ريال)"],r.map(x=>[tbadge(x.t),x.g,`<b>${x.club}</b>`,x.town,x.ap,x.fl,x.bus?`${x.bus}: ${x.bl.join("، ")}`:"0",`<div class="mv">${fmt(x.cost/1000)}</div><div class="mbar gold"><i style="width:${mxc?x.cost/mxc*100:0}%"></i></div>`]))+`<p class="note">الرحلات بالحافلة هي مباريات الخروج التي تستغرق أقل من ساعتين بالسيارة أو بين بلدتين على مطار واحد، مع أسماء الأندية المنافسة. اضغط على عنوان أي عمود لترتيب الجدول به، واضغط مرة ثانية لعكس الترتيب. متوسط الفئة المعروضة: ${r.length?fmt(r.reduce((s,x)=>s+x.cost,0)/r.length/1000):0} ألف ريال للنادي.</p>`;
     $("#t-pc").querySelectorAll("thead th").forEach((th,i)=>{th.style.cursor="pointer";th.title="اضغط للترتيب";if(pcSort.col===i)th.textContent+=pcSort.dir>0?" ▲":" ▼";th.addEventListener("click",()=>{pcSort=pcSort.col===i?{col:i,dir:-pcSort.dir}:{col:i,dir:(i===7||i===5)?-1:1};drawPc()})})};
   $("#pcT").addEventListener("change",drawPc);$("#pcS").addEventListener("change",()=>{pcSort={col:null,dir:1};drawPc()});drawPc();
   bindOver(pClubCost);
@@ -338,32 +339,40 @@ function heat(Mx,id){
 }
 function pRegions(){
   const tot=D.regions.reduce((a,r)=>a.map((x,i)=>x+r.c[i]),[0,0,0,0,0]);
-  const rows=D.regions.map(r=>[`${r.ar} <small class="ltr">${r.id}</small>`,`${r.hubAr}`,fmt(r.pop),...r.c,r.c[1]+r.c[2]]);
-  rows.push(["<b>المجموع</b>","",fmt(D.regions.reduce((s,r)=>s+r.pop,0)),...tot,tot[1]+tot[2]]);
+  const pops=D.regions.map(r=>r.pop),mxp=Math.max(...pops),totp=pops.reduce((s,x)=>s+x,0);
+  const nz=v=>`<span class="nz${v?"":" z"}">${v}</span>`;
+  const rows=D.regions.map(r=>[`<b>${r.ar}</b> <small class="ltr">${r.id}</small>`,r.hubAr,`<div class="mv">${fmt(r.pop)}</div><div class="mbar"><i style="width:${r.pop/mxp*100}%"></i></div>`,...r.c.map(nz),nz(r.c[1]+r.c[2])]);
+  rows.push(["<b>المجموع</b>","",`<b>${fmt(totp)}</b>`,...tot.map(v=>`<b>${v}</b>`),`<b>${tot[1]+tot[2]}</b>`]);
+  const big=D.regions[pops.indexOf(mxp)],topc=[...D.regions].sort((x,y)=>y.c.reduce((s,v)=>s+v,0)-x.c.reduce((s,v)=>s+v,0))[0];
   $("#p-regions").innerHTML=`
-  <h2>المناطق والمسافات</h2>
-  <p>كل نادٍ يوضع في مدينة مركز منطقته، والمسافة بين منطقتين هي مسافة السيارة بين مدينتي المركزين كما في قوقل مابس، ومسافة النادي إلى زميله في المنطقة نفسها 80 كم (افتراضي). السكان من تعداد 2022 (نُقلت من عمل سابق ولم أعد التحقق منها).</p>
+  <div class="kp"><div><i>📍</i><b>${D.regions.length}</b><span>منطقة إدارية</span></div><div><i>👥</i><b>${fmt(totp/1e6,1)} م</b><span>إجمالي السكان (تعداد 2022)</span></div><div><i>⚽</i><b>${tot.reduce((s,v)=>s+v,0)}</b><span>نادياً في كل الدرجات</span></div><div><i>🏙️</i><b>${big.ar}</b><span>الأكبر سكاناً: ${fmt(big.pop/1e6,1)} مليون</span></div><div><i>🏆</i><b>${topc.ar}</b><span>الأكثر أندية: ${topc.c.reduce((s,v)=>s+v,0)} نادياً</span></div></div>
+  <p class="lead">كل نادٍ يوضع في مدينة مركز منطقته، والمسافة بين منطقتين هي مسافة السيارة بين مدينتي المركزين كما في قوقل مابس، ومسافة النادي إلى زميله في المنطقة نفسها 80 كم (افتراضي). السكان من تعداد 2022 (نُقلت من عمل سابق ولم أعد التحقق منها).</p>
+  <h3 class="sh">الأندية والسكان لكل منطقة</h3>
   ${tbl("t-reg",["المنطقة","مدينة المركز","السكان","دوري روشن","الأولى","الثانية","الثالثة","الرابعة","الأندية القوية (الأولى + الثانية)"],rows)}
   <p class="note">${copyBtn("t-reg")}</p>
-  <h3>المسافة بين المناطق (كم) بالسيارة</h3>
+  <h3 class="sh">المسافة بين المناطق بالسيارة (كم)</h3>
+  <div class="hlg"><span>أقرب</span><i></i><span>أبعد</span></div>
   ${heat(M(),"t-mat")}
   <p class="note">القطر (المنطقة نفسها) 80 كم افتراضاً. ${copyBtn("t-mat")}</p>`;
 }
 let clubFilter={tier:"0",reg:"-1",q:""};
 const TIERN={1:"دوري روشن",2:"الأولى",3:"الثانية",4:"الثالثة",5:"الرابعة"};
+const TBC={1:["#e6b93a","#4a3600"],2:["#0a3324","#fff"],3:["#006C35","#fff"],4:["#3aa56d","#fff"],5:["#bfe3cc","#0a3324"]};
+const tbadge=t=>`<span class="tb" style="background:${TBC[t][0]};color:${TBC[t][1]}">${TIERN[t]}</span>`;
 function pClubs(){
+  const cnt=t=>D.clubs.filter(c=>t==="0"||c[0]==t).length;
+  const tabs=[["0","كل الأندية"],...[1,2,3,4,5].map(t=>[String(t),TIERN[t]])];
   $("#p-clubs").innerHTML=`
-  <h2>الأندية اليوم</h2>
-  <p>قائمة أندية موسم 2026-27 من ملف الاتحاد الذي زوّدتني به: ${D.clubs.length} نادياً. كل ناد يُحسب في المنطقة الإدارية لمدينته.</p>
-  <div class="row"><label>الدرجة <select id="fT"><option value="0">الكل</option>${[1,2,3,4,5].map(t=>`<option value="${t}"${clubFilter.tier==t?" selected":""}>${TIERN[t]}</option>`).join("")}</select></label>
-  <label>المنطقة <select id="fR"><option value="-1">الكل</option>${D.regions.map((r,i)=>`<option value="${i}"${clubFilter.reg==i?" selected":""}>${r.ar}</option>`).join("")}</select></label>
-  <label>بحث <input type="text" id="fQ" value="${clubFilter.q}" placeholder="اسم نادٍ أو مدينة"></label></div>
-  <div id="cl" style="margin-top:10px"></div>`;
+  <div class="kp kf" id="kf">${tabs.map(([t,l])=>`<button type="button" data-t="${t}" class="${clubFilter.tier===t?"on":""}">${t==="0"?"":`<u style="background:${TBC[t][0]}"></u>`}<b>${cnt(t)}</b><span>${l}</span></button>`).join("")}</div>
+  <p class="lead">قائمة أندية موسم 2026-27 من ملف الاتحاد: ${D.clubs.length} نادياً. كل نادٍ يُحسب في المنطقة الإدارية لمدينته.</p>
+  <div class="tbar"><label>المنطقة <select id="fR"><option value="-1">كل المناطق</option>${D.regions.map((r,i)=>`<option value="${i}"${clubFilter.reg==i?" selected":""}>${r.ar}</option>`).join("")}</select></label>
+  <label class="grow">بحث <input type="text" id="fQ" value="${clubFilter.q}" placeholder="اسم نادٍ أو مدينة…"></label></div>
+  <div id="cl"></div>`;
   const draw=()=>{
     const r=D.clubs.filter(c=>(clubFilter.tier==="0"||c[0]==clubFilter.tier)&&(clubFilter.reg==="-1"||c[3]==clubFilter.reg)&&(!clubFilter.q||(c[1]+c[2]).includes(clubFilter.q)));
-    $("#cl").innerHTML=tbl("t-clubs",["#","النادي","المدينة","المنطقة","الدرجة","المجموعة"],r.map((c,i)=>[i+1,c[1],c[2],rn(c[3]),TIERN[c[0]],c[4]||"—"]))+`<p class="note">${r.length} نادياً ${copyBtn("t-clubs")}</p>`;
+    $("#cl").innerHTML=tbl("t-clubs",["#","النادي","المدينة","المنطقة","الدرجة","المجموعة"],r.map((c,i)=>[i+1,`<b>${c[1]}</b>`,c[2],rn(c[3]),tbadge(c[0]),c[4]||"—"]))+`<p class="note">${r.length} نادياً ${copyBtn("t-clubs")}</p>`;
   };
-  $("#fT").addEventListener("change",e=>{clubFilter.tier=e.target.value;draw()});
+  $$("#kf button").forEach(b=>b.addEventListener("click",()=>{clubFilter.tier=b.dataset.t;$$("#kf button").forEach(x=>x.classList.toggle("on",x===b));draw()}));
   $("#fR").addEventListener("change",e=>{clubFilter.reg=e.target.value;draw()});
   $("#fQ").addEventListener("input",e=>{clubFilter.q=e.target.value.trim();draw()});
   draw();
@@ -371,14 +380,14 @@ function pClubs(){
 function pDistance(){
   const opt=C.n.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
   $("#p-distance").innerHTML=`
-  <h2>مسافة بين مدينتين</h2>
-  <p>مسافات السيارة وزمنها بين ${C.n.length} مدينة وبلدة: 166 منها من جدول قوقل مابس المحفوظ لدى مشروع «City cluster validation»، و31 بلدة صغيرة (مواقع أندية) أضيفت من OpenStreetMap لأن مفتاح قوقل لم يعمل. بعض الأزواج غير موجودة وتظهر «غير متوفرة».</p>
-  <div class="card"><div class="row"><label>من <select id="dA">${opt}</select></label><label>إلى <select id="dB">${opt}</select></label></div><div id="dOut" style="margin-top:12px"></div></div>`;
+  <p class="lead">مسافات السيارة وزمنها بين ${C.n.length} مدينة وبلدة: 166 منها من جدول قوقل مابس المحفوظ لدى مشروع «City cluster validation»، و31 بلدة صغيرة (مواقع أندية) أضيفت من OpenStreetMap لأن مفتاح قوقل لم يعمل. بعض الأزواج غير موجودة وتظهر «غير متوفرة».</p>
+  <div class="card pick"><label>من <select id="dA">${opt}</select></label><button type="button" class="swp" id="dS" title="تبديل الاتجاه" aria-label="تبديل الاتجاه">⇄</button><label>إلى <select id="dB">${opt}</select></label></div><div id="dOut"></div>`;
   $("#dA").value=C.n.indexOf("الرياض");$("#dB").value=C.n.indexOf("جدة");
   const up=()=>{const a=Number($("#dA").value),b=Number($("#dB").value);
     const osm=(C.src[a]||C.src[b]),k=C.km[a][b],m=C.min[a][b],pp=0;
     const pa=apOf(C.n[a]),pb=apOf(C.n[b]),fare=apFare(pa,pb),fsrc=D.air.src[pa][pb];
-    $("#dOut").innerHTML=a===b?"<p>اختر مدينتين مختلفتين.</p>":`<div class="grid g3"><div class="tile"><b>${k==null?"غير متوفرة":fmt(k)+" كم"}</b><span>مسافة السيارة${osm?" (من OpenStreetMap، ليست قوقل مابس)":" (قوقل مابس)"}</span></div><div class="tile"><b>${m==null?"—":`${Math.floor(m/60)} س ${m%60} د`}</b><span>زمن السيارة</span></div><div class="tile"><b>${pa===pb?"—":(fare==null?"لا سعر منشور":fmt(fare)+" ريال")}</b><span>${pa===pb?"نفس المطار ("+D.air.ar[pa]+")":"تذكرة ذهاباً من "+D.air.ar[pa]+" إلى "+D.air.ar[pb]+" ("+({k:"متوسط 12 شهراً من كاياك",h:"عبر مطار مركزي: مجموع رحلتين",w:"من موقع كيوي: السعر النموذجي للاتجاه الواحد",d:"رحلة مباشرة من كاياك أو سكاي سكانر (يناير 2027)",q:"أسعار رحلة بتوقف واحد من كاياك (يناير 2027)",p:"سلسلة رحلات منشورة بتوقفين أو أكثر (مجموع أرخص سلسلة، تذاكر منفصلة)",s:"أرخص سعر مباشر رُصد (سكاي سكانر وما شابهه) بتاريخ محدد",e:"لا يوجد سعر منشور لهذا المسار في كاياك ولا كيوي"})[fsrc]+")"}</span></div></div>`};
+    $("#dOut").innerHTML=a===b?"<p>اختر مدينتين مختلفتين.</p>":`<div class="route"><b>${C.n[a]}</b><span><i>${pa===pb?"🚗":"✈️ · 🚗"}</i></span><b>${C.n[b]}</b></div><div class="grid g3 dt"><div class="tile"><em>🚗</em><b>${k==null?"غير متوفرة":fmt(k)+" كم"}</b><span>مسافة السيارة${osm?" (من OpenStreetMap، ليست قوقل مابس)":" (قوقل مابس)"}</span></div><div class="tile"><em>⏱️</em><b>${m==null?"—":`${Math.floor(m/60)} س ${m%60} د`}</b><span>زمن السيارة</span></div><div class="tile"><em>✈️</em><b>${pa===pb?"—":(fare==null?"لا سعر منشور":fmt(fare)+" ريال")}</b><span>${pa===pb?"نفس المطار ("+D.air.ar[pa]+")":"تذكرة ذهاباً من "+D.air.ar[pa]+" إلى "+D.air.ar[pb]+" ("+({k:"متوسط 12 شهراً من كاياك",h:"عبر مطار مركزي: مجموع رحلتين",w:"من موقع كيوي: السعر النموذجي للاتجاه الواحد",d:"رحلة مباشرة من كاياك أو سكاي سكانر (يناير 2027)",q:"أسعار رحلة بتوقف واحد من كاياك (يناير 2027)",p:"سلسلة رحلات منشورة بتوقفين أو أكثر (مجموع أرخص سلسلة، تذاكر منفصلة)",s:"أرخص سعر مباشر رُصد (سكاي سكانر وما شابهه) بتاريخ محدد",e:"لا يوجد سعر منشور لهذا المسار في كاياك ولا كيوي"})[fsrc]+")"}</span></div></div>`};
+  $("#dS").addEventListener("click",()=>{const t=$("#dA").value;$("#dA").value=$("#dB").value;$("#dB").value=t;up()});
   $("#dA").addEventListener("change",up);$("#dB").addEventListener("change",up);up();
 }
 
@@ -386,7 +395,7 @@ function pDistance(){
 const PANELS={summary:pSummary,structure:pStructure,third:pThird,second:pSecond,costs:pCosts,clubcost:pClubCost,regions:pRegions,clubs:pClubs,distance:pDistance};
 const PAGE=window.PAGE||"index";
 function renderAll(){ if(!D||!PANELS[PAGE])return; PANELS[PAGE](); }
-const VER="20261224";
+const VER="20261225";
 /* ---------- القائمة الجانبية (يمين الصفحة) ---------- */
 const NAVI={index:"🏠",map:"🗺️",clubcost:"💰",regions:"📍",clubs:"⚽",distance:"📏",designer:"🧩"};
 const NAVG=[["نظرة عامة",["index"]],["الأندية والمسافات",["map","clubs","regions","distance"]],["التكاليف والتصميم",["clubcost","designer"]]];
