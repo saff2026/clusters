@@ -1,5 +1,5 @@
 "use strict";
-const PAGES=[["index", "الرئيسية"], ["map", "الخريطة"], ["clubcost", "تكلفة كل نادٍ"], ["regions", "المناطق"], ["clubs", "الأندية"], ["distance", "مسافة بين مدينتين"], ["designer", "مصمّم الهرم"]];
+const PAGES=[["index", "الرئيسية"], ["map", "الخريطة"], ["clubcost", "تكاليف السفر"], ["regions", "المناطق والمسافات"], ["clubs", "الأندية"], ["designer", "مصمّم الهرم"]];
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const fmt=(v,d=0)=>v==null||!isFinite(v)?"—":Number(v).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
@@ -273,11 +273,8 @@ function pClubCost(){
     <label>عدد المسافرين <input type="number" id="cPax" value="${COST.pax}" min="1"></label>
     <label>حد الطيران (دقائق بالسيارة) <input type="number" id="cThr" value="${COST.thr}"></label>
   </div></div>
-  <p>كم يدفع كل نادٍ في الأولى والثانية والثالثة اليوم، بحسب منافسيه في مجموعته الفعلية. أقرب مطار لكل نادٍ يُحسب بمسافة الطريق إلى مدينة المطار.</p>
-  <p class="note">لكل نادٍ: مباريات الخروج عند كل منافس في مجموعته الفعلية؛ ما استغرق ساعتين بالسيارة فأكثر يُحسب 30 شخصاً × 2 × سعر التذكرة. ${copyBtn("t-pc")}</p>
   <div class="row"><label>الدرجة <select id="pcT"><option value="0">الكل</option><option value="2">الأولى</option><option value="3">الثانية</option><option value="4">الثالثة</option></select></label><label>ترتيب <select id="pcS"><option value="t">حسب الدرجة (الأعلى تكلفة أولاً)</option><option value="d">الأعلى تكلفة</option><option value="a">الأقل تكلفة</option><option value="n">الاسم</option></select></label></div>
-  <div class="kp" id="pcK"></div><div id="pcOut"></div>
-  ${overBox()}`;
+  <div class="kp" id="pcK"></div><div id="pcOut"></div>`;
   const upd=()=>{COST.pax=Number($("#cPax").value)||30;COST.thr=Number($("#cThr").value)||0;saveCost();pClubCost()};
   ["#cPax","#cThr"].forEach(x=>$(x).addEventListener("change",upd));
   const drawPc=()=>{const T=$("#pcT").value,S=$("#pcS").value,all=perClub();
@@ -286,11 +283,10 @@ function pClubCost(){
     if(pcSort.col!=null){const f=keys[pcSort.col],d=pcSort.dir;r.sort((a,b)=>{const u=f(a),v=f(b);const c=typeof u==="number"?u-v:String(u).localeCompare(String(v),"ar");return (c||a.t-b.t||b.cost-a.cost)*d})}
     else r.sort((a,b)=>S==="t"?(a.t-b.t||b.cost-a.cost):S==="d"?b.cost-a.cost:S==="a"?a.cost-b.cost:a.club.localeCompare(b.club,"ar"));
     const mxc=Math.max(0,...r.map(x=>x.cost)),sum=r.reduce((s,x)=>s+x.cost,0),top=r.find(x=>x.cost===mxc);
-    $("#pcK").innerHTML=`<div><i>⚽</i><b>${r.length}</b><span>نادياً في العرض</span></div><div><i>💰</i><b>${fmt(r.length?sum/r.length/1000:0)} ألف</b><span>متوسط تكلفة النادي في الموسم (ريال)</span></div><div><i>🔝</i><b>${fmt(mxc/1000)} ألف</b><span>الأعلى: ${top?top.club:"—"}</span></div><div><i>🧮</i><b>${fmt(sum/1e6,1)} مليون</b><span>المجموع (ريال)</span></div>`;
-    $("#pcOut").innerHTML=tbl("t-pc",["الدرجة","المجموعة","النادي","المدينة","أقرب مطار","رحلات بالطيارة","رحلات بالحافلة (أقل من ساعتين)","التكلفة (ألف ريال)"],r.map(x=>[tbadge(x.t),x.g,`<b>${x.club}</b>`,x.town,x.ap,x.fl,x.bus?`${x.bus}: ${x.bl.join("، ")}`:"0",`<div class="mv">${fmt(x.cost/1000)}</div><div class="mbar gold"><i style="width:${mxc?x.cost/mxc*100:0}%"></i></div>`]))+`<p class="note">الرحلات بالحافلة هي مباريات الخروج التي تستغرق أقل من ساعتين بالسيارة أو بين بلدتين على مطار واحد، مع أسماء الأندية المنافسة. اضغط على عنوان أي عمود لترتيب الجدول به، واضغط مرة ثانية لعكس الترتيب. متوسط الفئة المعروضة: ${r.length?fmt(r.reduce((s,x)=>s+x.cost,0)/r.length/1000):0} ألف ريال للنادي.</p>`;
+    $("#pcK").innerHTML=`<div><i>💰</i><b>${fmt(r.length?sum/r.length/1000:0)} ألف</b><span>متوسط تكلفة النادي في الموسم (ريال)</span></div><div><i>🔝</i><b>${fmt(mxc/1000)} ألف</b><span>الأعلى: ${top?top.club:"—"}</span></div>`;
+    $("#pcOut").innerHTML=tbl("t-pc",["الدرجة","المجموعة","النادي","المدينة","أقرب مطار","رحلات بالطيارة","رحلات بالحافلة (أقل من ساعتين)","التكلفة (ألف ريال)"],r.map(x=>[tbadge(x.t),x.g,`<b>${x.club}</b>`,x.town,x.ap,x.fl,x.bus?`${x.bus}: ${x.bl.join("، ")}`:"0",`<div class="mv">${fmt(x.cost/1000)}</div><div class="mbar gold"><i style="width:${mxc?x.cost/mxc*100:0}%"></i></div>`]))+`<p class="note">${copyBtn("t-pc")}</p>`;
     $("#t-pc").querySelectorAll("thead th").forEach((th,i)=>{th.style.cursor="pointer";th.title="اضغط للترتيب";if(pcSort.col===i)th.textContent+=pcSort.dir>0?" ▲":" ▼";th.addEventListener("click",()=>{pcSort=pcSort.col===i?{col:i,dir:-pcSort.dir}:{col:i,dir:(i===7||i===5)?-1:1};drawPc()})})};
   $("#pcT").addEventListener("change",drawPc);$("#pcS").addEventListener("change",()=>{pcSort={col:null,dir:1};drawPc()});drawPc();
-  bindOver(pClubCost);
 }
 function pCosts(){
   costs.grp=costs.grp||"E";costs.split=costs.split||"0,1,4";
@@ -341,19 +337,22 @@ function pRegions(){
   const tot=D.regions.reduce((a,r)=>a.map((x,i)=>x+r.c[i]),[0,0,0,0,0]);
   const pops=D.regions.map(r=>r.pop),mxp=Math.max(...pops),totp=pops.reduce((s,x)=>s+x,0);
   const nz=v=>`<span class="nz${v?"":" z"}">${v}</span>`;
-  const rows=D.regions.map(r=>[`<b>${r.ar}</b> <small class="ltr">${r.id}</small>`,r.hubAr,`<div class="mv">${fmt(r.pop)}</div><div class="mbar"><i style="width:${r.pop/mxp*100}%"></i></div>`,...r.c.map(nz),nz(r.c[1]+r.c[2])]);
-  rows.push(["<b>المجموع</b>","",`<b>${fmt(totp)}</b>`,...tot.map(v=>`<b>${v}</b>`),`<b>${tot[1]+tot[2]}</b>`]);
+  const rows=D.regions.map(r=>[`<b>${r.ar}</b> <small class="ltr">${r.id}</small>`,r.hubAr,`<div class="mv">${fmt(r.pop)}</div><div class="mbar"><i style="width:${r.pop/mxp*100}%"></i></div>`,...r.c.map(nz)] );
+  rows.push(["<b>المجموع</b>","",`<b>${fmt(totp)}</b>`,...tot.map(v=>`<b>${v}</b>`)]);
   const big=D.regions[pops.indexOf(mxp)],topc=[...D.regions].sort((x,y)=>y.c.reduce((s,v)=>s+v,0)-x.c.reduce((s,v)=>s+v,0))[0];
   $("#p-regions").innerHTML=`
   <div class="kp"><div><i>📍</i><b>${D.regions.length}</b><span>منطقة إدارية</span></div><div><i>👥</i><b>${fmt(totp/1e6,1)} م</b><span>إجمالي السكان (تعداد 2022)</span></div><div><i>⚽</i><b>${tot.reduce((s,v)=>s+v,0)}</b><span>نادياً في كل الدرجات</span></div><div><i>🏙️</i><b>${big.ar}</b><span>الأكبر سكاناً: ${fmt(big.pop/1e6,1)} مليون</span></div><div><i>🏆</i><b>${topc.ar}</b><span>الأكثر أندية: ${topc.c.reduce((s,v)=>s+v,0)} نادياً</span></div></div>
-  <p class="lead">كل نادٍ يوضع في مدينة مركز منطقته، والمسافة بين منطقتين هي مسافة السيارة بين مدينتي المركزين كما في قوقل مابس، ومسافة النادي إلى زميله في المنطقة نفسها 80 كم (افتراضي). السكان من تعداد 2022 (نُقلت من عمل سابق ولم أعد التحقق منها).</p>
   <h3 class="sh">الأندية والسكان لكل منطقة</h3>
-  ${tbl("t-reg",["المنطقة","مدينة المركز","السكان","دوري روشن","الأولى","الثانية","الثالثة","الرابعة","الأندية القوية (الأولى + الثانية)"],rows)}
+  ${tbl("t-reg",["المنطقة","مدينة المركز","السكان","دوري روشن","الأولى","الثانية","الثالثة","الرابعة"],rows)}
   <p class="note">${copyBtn("t-reg")}</p>
   <h3 class="sh">المسافة بين المناطق بالسيارة (كم)</h3>
   <div class="hlg"><span>أقرب</span><i></i><span>أبعد</span></div>
   ${heat(M(),"t-mat")}
-  <p class="note">القطر (المنطقة نفسها) 80 كم افتراضاً. ${copyBtn("t-mat")}</p>`;
+  <p class="note">${copyBtn("t-mat")}</p>
+  <h3 class="sh">مسافة بين مدينتين</h3>
+  <div id="p-distance"></div>
+  <p class="lead">كل نادٍ يوضع في مدينة مركز منطقته، والمسافة بين منطقتين هي مسافة السيارة بين مدينتي المركزين كما في قوقل مابس، ومسافة النادي إلى زميله في المنطقة نفسها 80 كم (افتراضي). السكان من تعداد 2022 (نُقلت من عمل سابق ولم أعد التحقق منها).</p>`;
+  pDistance();
 }
 let clubFilter={tier:"0",reg:"-1",q:""};
 const TIERN={1:"دوري روشن",2:"الأولى",3:"الثانية",4:"الثالثة",5:"الرابعة"};
@@ -364,7 +363,6 @@ function pClubs(){
   const tabs=[["0","كل الأندية"],...[1,2,3,4,5].map(t=>[String(t),TIERN[t]])];
   $("#p-clubs").innerHTML=`
   <div class="kp kf" id="kf">${tabs.map(([t,l])=>`<button type="button" data-t="${t}" class="${clubFilter.tier===t?"on":""}">${t==="0"?"":`<u style="background:${TBC[t][0]}"></u>`}<b>${cnt(t)}</b><span>${l}</span></button>`).join("")}</div>
-  <p class="lead">قائمة أندية موسم 2026-27 من ملف الاتحاد: ${D.clubs.length} نادياً. كل نادٍ يُحسب في المنطقة الإدارية لمدينته.</p>
   <div class="tbar"><label>المنطقة <select id="fR"><option value="-1">كل المناطق</option>${D.regions.map((r,i)=>`<option value="${i}"${clubFilter.reg==i?" selected":""}>${r.ar}</option>`).join("")}</select></label>
   <label class="grow">بحث <input type="text" id="fQ" value="${clubFilter.q}" placeholder="اسم نادٍ أو مدينة…"></label></div>
   <div id="cl"></div>`;
@@ -380,7 +378,6 @@ function pClubs(){
 function pDistance(){
   const opt=C.n.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
   $("#p-distance").innerHTML=`
-  <p class="lead">مسافات السيارة وزمنها بين ${C.n.length} مدينة وبلدة: 166 منها من جدول قوقل مابس المحفوظ لدى مشروع «City cluster validation»، و31 بلدة صغيرة (مواقع أندية) أضيفت من OpenStreetMap لأن مفتاح قوقل لم يعمل. بعض الأزواج غير موجودة وتظهر «غير متوفرة».</p>
   <div class="card pick"><label>من <select id="dA">${opt}</select></label><button type="button" class="swp" id="dS" title="تبديل الاتجاه" aria-label="تبديل الاتجاه">⇄</button><label>إلى <select id="dB">${opt}</select></label></div><div id="dOut"></div>`;
   $("#dA").value=C.n.indexOf("الرياض");$("#dB").value=C.n.indexOf("جدة");
   const up=()=>{const a=Number($("#dA").value),b=Number($("#dB").value);
@@ -395,10 +392,10 @@ function pDistance(){
 const PANELS={summary:pSummary,structure:pStructure,third:pThird,second:pSecond,costs:pCosts,clubcost:pClubCost,regions:pRegions,clubs:pClubs,distance:pDistance};
 const PAGE=window.PAGE||"index";
 function renderAll(){ if(!D||!PANELS[PAGE])return; PANELS[PAGE](); }
-const VER="20261225";
+const VER="20261226";
 /* ---------- القائمة الجانبية (يمين الصفحة) ---------- */
 const NAVI={index:"🏠",map:"🗺️",clubcost:"💰",regions:"📍",clubs:"⚽",distance:"📏",designer:"🧩"};
-const NAVG=[["نظرة عامة",["index"]],["الأندية والمسافات",["map","clubs","regions","distance"]],["التكاليف والتصميم",["clubcost","designer"]]];
+const NAVG=[["نظرة عامة",["index"]],["الأندية والمسافات",["map","clubs","regions"]],["التكاليف والتصميم",["clubcost","designer"]]];
 (function buildSidebar(){
   const old=document.getElementById("tabs");if(old)old.hidden=true;
   const lab=Object.fromEntries(PAGES),href=k=>k==="index"?"./":k+".html";
