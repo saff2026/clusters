@@ -392,7 +392,7 @@ function pDistance(){
 const PANELS={summary:pSummary,structure:pStructure,third:pThird,second:pSecond,costs:pCosts,clubcost:pClubCost,regions:pRegions,clubs:pClubs,distance:pDistance};
 const PAGE=window.PAGE||"index";
 function renderAll(){ if(!D||!PANELS[PAGE])return; PANELS[PAGE](); }
-const VER="20261228";
+const VER="20261229";
 /* ---------- القائمة الجانبية (يمين الصفحة) ---------- */
 const NAVI={index:"🏠",map:"🗺️",clubcost:"💰",regions:"📍",clubs:"⚽",distance:"📏",designer:"🧩"};
 const NAVG=[["نظرة عامة",["index"]],["الأندية والمسافات",["map","clubs","regions"]],["التكاليف والتصميم",["clubcost","designer"]]];
@@ -403,8 +403,8 @@ const NAVG=[["نظرة عامة",["index"]],["الأندية والمسافات"
   const saved=store("pyr_sb");let rail=saved==null?PAGE==="map":saved==="1";
   const links=NAVG.map(([g,ks])=>`<div class="sbg">${g}</div>`+ks.map(k=>`<a href="${href(k)}"${k===PAGE?' aria-current="page"':""} title="${lab[k]}"><i>${NAVI[k]}</i><span>${lab[k]}</span></a>`).join("")).join("");
   const el=document.createElement("div");
-  el.innerHTML=`<aside class="sb" id="sb" aria-label="قائمة الموقع"><a class="sbh" href="./"><img src="logo.png" alt="" onerror="this.remove()"><span><b>مشروع إعادة هيكلة مسابقات الفريق الأول وتحت 21</b></span></a><nav>${links}</nav><button type="button" class="sbt" id="sbT" aria-label="طيّ القائمة"><i>«</i><span>طيّ القائمة</span></button></aside>
-  <header class="sbm"><button type="button" id="sbM" aria-label="فتح القائمة" aria-expanded="false">☰</button><b>${lab[PAGE]||"مشروع إعادة هيكلة مسابقات الفريق الأول وتحت 21"}</b></header><div class="sbo" id="sbO"></div>`;
+  el.innerHTML=`<aside class="sb" id="sb" aria-label="قائمة الموقع"><a class="sbh" href="./"><img src="logo.png" alt="" onerror="this.remove()"><span><b>مشروع إعادة هيكلة مسابقات الكبار</b></span></a><nav>${links}</nav><button type="button" class="sbt" id="sbT" aria-label="طيّ القائمة"><i>«</i><span>طيّ القائمة</span></button></aside>
+  <header class="sbm"><button type="button" id="sbM" aria-label="فتح القائمة" aria-expanded="false">☰</button><b>${lab[PAGE]||"مشروع إعادة هيكلة مسابقات الكبار"}</b></header><div class="sbo" id="sbO"></div>`;
   document.body.append(...el.children);
   const b=document.body;b.classList.add("hasSb");
   const apply=()=>{b.classList.toggle("sbr",rail);$("#sbT").setAttribute("aria-label",rail?"توسيع القائمة":"طيّ القائمة");$("#sbT i").textContent=rail?"»":"«"};
