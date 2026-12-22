@@ -252,12 +252,12 @@ body.hasSb header.top .hd .wrap{position:relative;z-index:1}
 .panel>*{animation:fu .45s ease both}
 .panel>*:nth-child(2){animation-delay:.05s}.panel>*:nth-child(3){animation-delay:.1s}.panel>*:nth-child(4){animation-delay:.15s}
 /* مؤشرات */
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 18px}
-.kp>div,.kp>button{position:relative;background:#fff;border:1px solid var(--ln);border-radius:18px;padding:14px 16px 12px;box-shadow:var(--sh);text-align:start;font:inherit;color:inherit;overflow:hidden}
-.kp>div i{position:absolute;inset-inline-end:12px;top:10px;font-style:normal;font-size:20px;opacity:.9}
-.kp b{display:block;font-size:26px;line-height:1.25;color:var(--g6);font-weight:800}
-.kp span{font-size:12.5px;color:var(--muted)}
-.kp>div:after{content:"";position:absolute;inset-inline:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--g6),var(--gold))}
+.panel .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 18px}
+.panel .kp>div,.panel .kp>button{position:relative;background:#fff;border:1px solid var(--ln);border-radius:18px;padding:14px 16px 12px;box-shadow:var(--sh);text-align:start;font:inherit;color:inherit;overflow:hidden}
+.panel .kp>div i{position:absolute;inset-inline-end:12px;top:10px;font-style:normal;font-size:20px;opacity:.9}
+.panel .kp b{display:block;font-size:26px;line-height:1.25;color:var(--g6);font-weight:800}
+.panel .kp span{font-size:12.5px;color:var(--muted)}
+.panel .kp>div:after{content:"";position:absolute;inset-inline:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--g6),var(--gold))}
 .kf>button{cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s,border-color .15s;padding:14px 16px}
 .kf>button:hover{transform:translateY(-2px);border-color:#9cc4ad}
 .kf>button.on{background:linear-gradient(135deg,#0a3324,#006C35);color:#fff;border-color:#006C35;box-shadow:0 10px 24px #006c3544}
@@ -272,7 +272,7 @@ body.hasSb header.top .hd .wrap{position:relative;z-index:1}
 .tbar label.grow{flex:1;min-width:200px}
 .tbar select,.tbar input{width:100%;min-width:150px;font-weight:500;color:var(--ink);font-size:14.5px}
 /* شارات الدرجات وأرقام الجداول */
-.tb{display:inline-block;padding:2px 11px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.panel .tb{display:inline-block;padding:2px 11px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
 .nz{display:inline-block;min-width:26px;text-align:center;padding:1px 6px;border-radius:8px;background:var(--g1);color:var(--g8);font-weight:700;font-size:13px}
 .nz.z{background:none;color:#b3c4ba;font-weight:400}
 .mv{font-weight:700;font-size:13.5px}
@@ -308,5 +308,5 @@ body.hasSb #side .hd{border-radius:0 0 18px 18px}
 .leaflet-control-zoom{border:0!important;box-shadow:var(--sh)!important;border-radius:12px!important;overflow:hidden}
 .leaflet-popup-content-wrapper{border-radius:16px!important;box-shadow:0 12px 30px #0a332433!important}
 .res{border-radius:12px;border:1px solid var(--ln)}
-@media(max-width:900px){.kp b{font-size:22px}.route{padding:14px 16px}.hi{width:50px;height:50px;font-size:26px;border-radius:15px}}
+@media(max-width:900px){.panel .kp b{font-size:22px}.route{padding:14px 16px}.hi{width:50px;height:50px;font-size:26px;border-radius:15px}}
 @media(prefers-reduced-motion:reduce){.panel>*{animation:none}}

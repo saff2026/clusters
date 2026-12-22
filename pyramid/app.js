@@ -392,7 +392,7 @@ function pDistance(){
 const PANELS={summary:pSummary,structure:pStructure,third:pThird,second:pSecond,costs:pCosts,clubcost:pClubCost,regions:pRegions,clubs:pClubs,distance:pDistance};
 const PAGE=window.PAGE||"index";
 function renderAll(){ if(!D||!PANELS[PAGE])return; PANELS[PAGE](); }
-const VER="20261226";
+const VER="20261227";
 /* ---------- القائمة الجانبية (يمين الصفحة) ---------- */
 const NAVI={index:"🏠",map:"🗺️",clubcost:"💰",regions:"📍",clubs:"⚽",distance:"📏",designer:"🧩"};
 const NAVG=[["نظرة عامة",["index"]],["الأندية والمسافات",["map","clubs","regions"]],["التكاليف والتصميم",["clubcost","designer"]]];
