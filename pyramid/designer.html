@@ -3,7 +3,7 @@
 <title>مصمّم الهرم — هرم الدوريات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261223">
+<link rel="stylesheet" href="style.css?v=20261224">
 <style>
 :root{--g9:#0a3324;--g8:#0b3d2e;--g7:#006C35;--g5:#2f9e66;--g3:#8fd0ad;--g1:#eaf5ee;--gold:#d9a521;--gold2:#b38600;--ink:#14231c;--mut:#5f7167;--ln:#e0ece5;--card:#fff;--r:22px;--sh:0 1px 2px #0a33240d,0 10px 30px -12px #0a332433}
 body{background:#f4f9f6!important;color:var(--ink)}
@@ -183,13 +183,14 @@ main.dz{max-width:1280px}
 </div></main>
 <div class="jump" id="jump" role="navigation" aria-label="التنقل داخل الصفحة"><button type="button" data-j="ctl">⚙ التحكم</button><button type="button" data-j="res">النتائج ↓</button></div>
 <script>window.PAGE="designer"</script>
-<script src="app.js?v=20261223"></script>
+<script src="app.js?v=20261224"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
 const fm=n=>Number(Math.round(n)).toLocaleString("en");
 const TN={2:"الأولى",3:"الثانية",4:"الثالثة",5:"الرابعة",6:"الخامسة"};
-const AFL=1718,CUR=151,KS=[.79,1,1.26],TRIPS=15,PEOPLE=30;
+const AMA=[["مكة المكرمة",60,48],["جدة",68,61],["الطائف",20,20],["القنفذة",40,45],["الأحساء",92,92],["الباحة",14,14],["الرياض",34,null],["الشرقية",28,null],["عسير",64,null],["المدينة المنورة",21,null],["الجوف",14,null],["حفر الباطن",20,null],["جازان",225,null],["تبوك",14,null],["نجران",16,null],["القصيم",0,null]];
+const AFL=AMA.reduce((s,r)=>s+(r[2]==null?r[1]:r[2]),0),AFL_OPEN=AMA.filter(r=>r[2]==null).length,AFL_REG=AMA.reduce((s,r)=>s+(r[2]||0),0),AFL_LAST=AMA.reduce((s,r)=>s+r[1],0),CUR=151,KS=[.79,1,1.26],TRIPS=15,PEOPLE=30;
 let DB=null,SEL=null,CACHE={};
 const defaults=()=>({n:4,k:[1,2,5,13,13],m:["auto","auto","auto","auto","auto"],as:[null,null,null,null,null],afl:1,bt:0,
   sl:[2,5,13,13,13],pl:[0,0,0,0,0],fmt:1});
@@ -379,7 +380,7 @@ function results(c){
   let h=`<div class="kp">
   <div class="k big rise" style="--d:.02s"><b>${cu("clubs",c.total,"int")}</b><span>ناديًا في الهرم · ${n} درجات تحت دوري روشن</span></div>
   <div class="k rise ${add>0?"pos":add<0?"neg":""}" style="--d:.07s"><b>${cu("add",add,"sgn")}</b><span>مقارنة بالحالي (${CUR})</span></div>
-  <div class="k rise ${SEL.afl?"":"gold"}" style="--d:.12s"><b>${cu("afl",Math.max(0,add),"int")}</b><span>${SEL.afl?`ناديًا من الهواة مطلوبة (${add>0?(add/AFL*100).toFixed(1):0}٪ من ${fm(AFL)})`:"مقعدًا شاغرًا بدون الهواة"}</span></div>
+  <div class="k rise ${SEL.afl?"":"gold"}" style="--d:.12s"><b>${cu("afl",Math.max(0,add),"int")}</b><span>${SEL.afl?`ناديًا من الهواة مطلوبة (${add>0?(add/AFL*100).toFixed(1):0}٪ من ${fm(AFL)}${add>AFL?" ⚠ أكثر من المتاح":""})`:"مقعدًا شاغرًا بدون الهواة"}</span></div>
   <div class="k rise" style="--d:.17s"><b>${c.nat}<small>من ${n}</small></b><span>درجات وطنية (مجموعة واحدة)</span></div>
   <div class="k w2 gold rise" style="--d:.22s"><b>${bt?`${cu("bt",bt[1]/1000,"ak")}<small>ألف ريال</small>`:"—"}</b><span>${bt?`طيران فريق (ب) في الموسم (${fm(bt[0]/1000)}–${fm(bt[2]/1000)})`:"فرق (ب): غير مفعّلة"}</span></div>
   <div class="k x2 rise" style="--d:.27s"><b>${cu("extra",c.extra,"int")}</b><span>مباريات ملحق إضافية في الموسم (${c.PP} ${c.PP===1?"مقعد":"مقاعد"} بملحق)</span></div></div>`;
@@ -394,6 +395,10 @@ function results(c){
    • التجميع التلقائي: تجميع جغرافي بسيط (k-means) لمحافظات المملكة الـ166 على عدد المجموعات الذي تكتبه؛ ولا يضمن تساوي الأحجام. «أوزّع المناطق بنفسي» تضع كل منطقة إدارية كاملة في مجموعة.<br>
    • فرق (ب): تكلفتها = تكلفة طيران نادٍ واحد في الدرجة التي تدخل منها.<br>
    • الفرق السكاني يظهر فقط عند توزيع المناطق بنفسك.</div></details>`;
+  h+=`<details class="how rise" style="--d:.3s"><summary>أندية الهواة: من أين الرقم ${fm(AFL)}؟</summary><div class="note">
+   عدد الفرق في الروابط الفرعية (ملف الاتحاد). الرقم المستخدم = الموسم الحالي لـ${AMA.length-AFL_OPEN} روابط أغلقت التسجيل (${fm(AFL_REG)} فريقاً)، وفي ${AFL_OPEN} روابط ما زال التسجيل مفتوحاً فيها يُؤخذ رقم الموسم الماضي (${fm(AFL-AFL_REG)} فريقاً). الموسم الماضي كاملاً كان ${fm(AFL_LAST)}.
+   <div class="scroll" style="margin-top:8px"><table style="min-width:0;font-size:13px"><thead><tr><th>الرابطة الفرعية</th><th>الموسم الماضي</th><th>الموسم الحالي</th></tr></thead><tbody>${AMA.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]==null?"التسجيل متاح (يُحسب الماضي)":r[2]}</td></tr>`).join("")}</tbody></table></div>
+   <span>ملاحظة: القصيم 0 والرياض 34 في الملف، وقد تكون أرقاماً ناقصة. عدّلها في المصفوفة AMA أعلى الصفحة.</span></div></details>`;
   return h;
 }
 
@@ -456,7 +461,7 @@ function load(){try{const h=decodeURIComponent(location.hash.slice(1));if(!h)ret
   if(Array.isArray(o.as))o.as.forEach((a,i)=>{if(i<5&&Array.isArray(a)&&a.length===13){const x=a.map(Number);x.k=d.k[i];d.as[i]=x}});
   SEL=d;}catch(e){}}
 window.__designer={get SEL(){return SEL},set SEL(v){SEL=v},render,compute,stats,groupsFor,get DB(){return DB}};
-fetch("designer_data.json?v=20261223",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DB=d;SEL=defaults();load();bind();render();})
+fetch("designer_data.json?v=20261224",{cache:"no-cache"}).then(r=>r.json()).then(d=>{DB=d;SEL=defaults();load();bind();render();})
  .catch(e=>{$("#ctl").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>';});
 })();
 </script>

@@ -7,6 +7,8 @@ const RTL={g:"جيد",a:"جزئي",r:"ضعيف"};
 const chip=k=>`<span class="rt rt-${k}"><i></i>${RTL[k]}</span>`;
 
 let D,C;                 // model data, cities
+/* أندية الهواة (ملف الروابط الفرعية): الحالي للروابط المغلقة، والماضي للروابط التي ما زال تسجيلها مفتوحاً */
+const AMATEUR=716;
 const LIM0={
   road:{travel:[12000,15500],leg3:[750,1100],travel2:[21500,26000],leg2:[1600,1900]}
 };
@@ -70,7 +72,7 @@ function buildLimits(){
   const set=(grp,key,idx,val)=>{(grp==="com"?COM:LIM[m])[key][idx]=Number(val);renderAll()};
   const f=(grp,key,label)=>{const arr=(grp==="com"?COM:LIM[m])[key];return `<div><span>${label}</span><label>جيد ≤ <input type="number" step="any" data-g="${grp}" data-k="${key}" data-i="0" value="${arr[0]}"></label>${arr.length>1?`<label>جزئي ≤ <input type="number" step="any" data-g="${grp}" data-k="${key}" data-i="1" value="${arr[1]}"></label>`:""}</div>`};
   box.innerHTML=[f("m","travel","السفر القصير (كم)"),f("m","leg3","أطول رحلة، الثالثة (كم)"),f("m","travel2","السفر، الثانية (كم)"),f("m","leg2","أطول رحلة، الثانية (كم)"),
-    f("com","step","القفزة بين الدرجات (مرّات)"),f("com","newc","أندية جديدة (٪ من 1,718)"),f("com","gap","فجوة السكان لكل نادٍ (مرّات)"),f("com","str3","قوة الثالثة: حصة أكبر مجموعة (٪)"),f("com","str2","قوة الثانية: حصة المجموعة الأكبر (٪)"),f("com","gap2","فجوة سكان الثانية (مرّات)"),f("com","close","الأقرب بين الدرجات: كل درجة ≤ هذه النسبة من التي فوقها")].join("");
+    f("com","step","القفزة بين الدرجات (مرّات)"),f("com","newc","أندية جديدة (٪ من 716 هواة)"),f("com","gap","فجوة السكان لكل نادٍ (مرّات)"),f("com","str3","قوة الثالثة: حصة أكبر مجموعة (٪)"),f("com","str2","قوة الثانية: حصة المجموعة الأكبر (٪)"),f("com","gap2","فجوة سكان الثانية (مرّات)"),f("com","close","الأقرب بين الدرجات: كل درجة ≤ هذه النسبة من التي فوقها")].join("");
   $$("input",box).forEach(inp=>inp.addEventListener("change",()=>set(inp.dataset.g,inp.dataset.k,Number(inp.dataset.i),inp.value)));
 }
 $("#limReset")&&$("#limReset").addEventListener("click",()=>{LIM=JSON.parse(JSON.stringify(LIM0));COM=JSON.parse(JSON.stringify(COM0));buildLimits();renderAll()});
@@ -85,7 +87,7 @@ function pSummary(){
   <p>هذا الموقع يجمع كل ما بُني في المشروع: بيانات الأندية الحالية، المناطق والمسافات، خيارات هيكل الدرجات، توزيع المجموعات، التقييم وتكاليف السفر. كل رقم يُحسب هنا من البيانات، فعدّل الحدود أو أساس المسافة وسترى الأثر مباشرة.</p>
   <div class="grid g4" style="margin-top:12px">
     <div class="tile"><b>${N} ← ${B.places}</b><span>أندية الدرجات الأولى إلى الرابعة: اليوم ← الهيكل المقترح 13-5-2</span></div>
-    <div class="tile"><b>${B.new} (${fmt(B.newpct,1)}٪)</b><span>أندية جديدة تحتاج إليها الدرجات، من 1,718 نادياً في سجل أندية الهواة (رقم لم أعد التحقق منه)</span></div>
+    <div class="tile"><b>${B.new} (${fmt(B.newpct,1)}٪)</b><span>أندية جديدة تحتاج إليها الدرجات، من ${AMATEUR} فريقاً من فرق الهواة في الروابط الفرعية (ملف الاتحاد: الموسم الحالي للروابط المغلقة والماضي للمفتوحة)</span></div>
     <div class="tile"><b>${fmt(A.wk34)} ← ${fmt(B.wk34)}</b><span>كم يسافر النادي في الموسم (متوسط الثانية والثالثة): اليوم ← المقترح، بالطريق</span></div>
     <div class="tile"><b>${fmt(D.ops.M2)} كم</b><span>متوسط المسافة بين أندية الدرجة الأولى اليوم، بالطريق</span></div>
   </div>
@@ -384,7 +386,27 @@ function pDistance(){
 const PANELS={summary:pSummary,structure:pStructure,third:pThird,second:pSecond,costs:pCosts,clubcost:pClubCost,regions:pRegions,clubs:pClubs,distance:pDistance};
 const PAGE=window.PAGE||"index";
 function renderAll(){ if(!D||!PANELS[PAGE])return; PANELS[PAGE](); }
-const VER="20261216j";
-const nav=document.getElementById("tabs");
-if(nav)nav.innerHTML=PAGES.map(([k,l])=>`<a href="${k==="index"?"./":k+".html"}"${k===PAGE?' aria-current="page"':""}>${l}</a>`).join("");
-Promise.all([fetch("data.json?v="+VER,{cache:"no-cache"}).then(r=>r.json()),fetch("cities.json?v="+VER,{cache:"no-cache"}).then(r=>r.json())]).then(([d,c])=>{D=d;C=c;buildLimits();renderAll();if(window.onData)window.onData()}).catch(e=>{document.querySelector("main").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>'});
+const VER="20261224";
+/* ---------- القائمة الجانبية (يمين الصفحة) ---------- */
+const NAVI={index:"🏠",map:"🗺️",clubcost:"💰",regions:"📍",clubs:"⚽",distance:"📏",designer:"🧩"};
+const NAVG=[["نظرة عامة",["index"]],["الأندية والمسافات",["map","clubs","regions","distance"]],["التكاليف والتصميم",["clubcost","designer"]]];
+(function buildSidebar(){
+  const old=document.getElementById("tabs");if(old)old.hidden=true;
+  const lab=Object.fromEntries(PAGES),href=k=>k==="index"?"./":k+".html";
+  const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+  const saved=store("pyr_sb");let rail=saved==null?PAGE==="map":saved==="1";
+  const links=NAVG.map(([g,ks])=>`<div class="sbg">${g}</div>`+ks.map(k=>`<a href="${href(k)}"${k===PAGE?' aria-current="page"':""} title="${lab[k]}"><i>${NAVI[k]}</i><span>${lab[k]}</span></a>`).join("")).join("");
+  const el=document.createElement("div");
+  el.innerHTML=`<aside class="sb" id="sb" aria-label="قائمة الموقع"><a class="sbh" href="./"><img src="logo.png" alt="" onerror="this.remove()"><span><b>هرم الدوريات</b><small>مختبر الاتحاد السعودي</small></span></a><nav>${links}</nav><button type="button" class="sbt" id="sbT" aria-label="طيّ القائمة"><i>«</i><span>طيّ القائمة</span></button></aside>
+  <header class="sbm"><button type="button" id="sbM" aria-label="فتح القائمة" aria-expanded="false">☰</button><b>${lab[PAGE]||"هرم الدوريات"}</b></header><div class="sbo" id="sbO"></div>`;
+  document.body.append(...el.children);
+  const b=document.body;b.classList.add("hasSb");
+  const apply=()=>{b.classList.toggle("sbr",rail);$("#sbT").setAttribute("aria-label",rail?"توسيع القائمة":"طيّ القائمة");$("#sbT i").textContent=rail?"»":"«"};
+  apply();
+  $("#sbT").addEventListener("click",()=>{rail=!rail;store("pyr_sb",rail?"1":"0");apply();window.dispatchEvent(new Event("resize"));if(window.MAP)setTimeout(()=>MAP.invalidateSize(),260)});
+  const drawer=o=>{b.classList.toggle("sbd",o);$("#sbM").setAttribute("aria-expanded",o)};
+  $("#sbM").addEventListener("click",()=>drawer(!b.classList.contains("sbd")));
+  $("#sbO").addEventListener("click",()=>drawer(false));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
+})();
+Promise.all([fetch("data.json?v="+VER,{cache:"no-cache"}).then(r=>r.json()),fetch("cities.json?v="+VER,{cache:"no-cache"}).then(r=>r.json())]).then(([d,c])=>{D=d;C=c;["OPS","OPQ"].forEach(k=>Object.values(D.ops[k]).forEach(o=>{if(o&&o.new!=null)o.newpct=o.new/AMATEUR*100}));buildLimits();renderAll();if(window.onData)window.onData()}).catch(e=>{document.querySelector("main").innerHTML='<div class="warn">تعذّر تحميل البيانات: '+e.message+'</div>'});
