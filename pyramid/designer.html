@@ -24,7 +24,7 @@ body{background:#f4f9f6!important;color:var(--ink)}
 /* ===== layout ===== */
 .lay{display:grid;grid-template-columns:minmax(0,392px) minmax(0,1fr);gap:22px;align-items:start}
 .ctl{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;padding:2px 4px 20px 2px;scrollbar-width:thin;scrollbar-color:#b9d6c4 transparent}
-@media(max-width:1020px){.lay{grid-template-columns:1fr}.ctl{position:static;max-height:none;overflow:visible;padding:0}}
+@media(max-width:1020px){.lay{grid-template-columns:minmax(0,1fr)}.ctl{position:static;max-height:none;overflow:visible;padding:0}}
 .cp{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh);padding:18px 18px 16px;margin:0 0 14px}
 .ph{display:flex;align-items:center;gap:10px;margin:0 0 14px}
 .ph b{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#006C35,#2f9e66);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;flex:none}
@@ -113,7 +113,7 @@ body{background:#f4f9f6!important;color:var(--ink)}
 .pyr text{font-family:Tajawal,"Segoe UI",Tahoma,sans-serif}
 
 /* tier cards */
-.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px}
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:14px}
 .tc{border:1px solid var(--ln);border-radius:20px;padding:16px;background:linear-gradient(180deg,#fbfefc,#fff)}
 .tc .hd2{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .tc .hd2 .tb{height:38px;min-width:46px;font-size:15px}
@@ -137,7 +137,7 @@ body{background:#f4f9f6!important;color:var(--ink)}
 .rl{display:flex;justify-content:space-between;font-size:11.5px;color:#8a6a1a}
 
 /* boundary cards */
-.bg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.bg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
 .bc{border:1px solid var(--ln);border-radius:20px;padding:16px;background:linear-gradient(180deg,#fbfefc,#fff)}
 .bc .hd2{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .bc .hd2 b{font-size:15.5px;flex:1}
@@ -166,6 +166,7 @@ details.how summary{cursor:pointer;font-weight:800;color:var(--g8)}
 details.how .note{margin-top:8px;line-height:1.9;font-size:13.5px;color:#3d5a4b}
 .empty{color:var(--mut);padding:10px 0}
 @media (prefers-reduced-motion:no-preference){.intro .rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}}
+@media(max-width:380px){.seg{flex-wrap:wrap}.seg button{white-space:normal}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.trk i,.st i,.rng i,.rng s,.gauge .mk{transition:none}}
 main.dz{max-width:1280px}
